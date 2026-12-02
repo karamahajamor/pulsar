@@ -17,8 +17,15 @@
         <module>pulsar-plateforme</module>
     </modules>
 
+
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Versions des bibliotheques, centralisees ici pour tous les modules -->
+        <jaxws.version>4.0.4</jaxws.version>
+        <hibernate.version>6.6.56.Final</hibernate.version>
+        <bytebuddy.version>1.17.8</bytebuddy.version>
+        <mysql.version>8.3.0</mysql.version>
     </properties>
 </project>

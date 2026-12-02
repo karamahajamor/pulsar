@@ -10,7 +10,42 @@
     </parent>
 
     <artifactId>pulsar-hopital</artifactId>
+    <dependencies>
+        <!-- Notre module commun : XSD, validation, XPath, enumerations partagees -->
+        <dependency>
+            <groupId>tn.fss.pulsar</groupId>
+            <artifactId>pulsar-commun</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
+        <!-- Jakarta XML Web Services : implementation (apporte aussi l'API et les annotations @WebService) -->
+        <dependency>
+            <groupId>com.sun.xml.ws</groupId>
+            <artifactId>jaxws-rt</artifactId>
+            <version>${jaxws.version}</version>
+        </dependency>
+
+        <!-- Hibernate ORM : implementation de JPA (apporte jakarta.persistence-api) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+
+        <!-- Version recente de Byte Buddy, utilise par Hibernate, compatible Java 25 -->
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>${bytebuddy.version}</version>
+        </dependency>
+
+        <!-- Driver JDBC MySQL -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql.version}</version>
+        </dependency>
+    </dependencies>
 
 
 </project>
