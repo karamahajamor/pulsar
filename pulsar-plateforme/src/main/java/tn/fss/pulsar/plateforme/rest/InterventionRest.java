@@ -1,0 +1,224 @@
+package tn.fss.pulsar.plateforme.rest;
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import tn.fss.pulsar.plateforme.dao.AmbulanceDAO;
+import tn.fss.pulsar.plateforme.dao.InterventionDAO;
+import tn.fss.pulsar.plateforme.model.Ambulance;
+import tn.fss.pulsar.plateforme.model.ConstantesVitales;
+import tn.fss.pulsar.plateforme.model.Intervention;
+import tn.fss.pulsar.plateforme.model.StatutAmbulance;
+import tn.fss.pulsar.plateforme.model.StatutIntervention;
+import tn.fss.pulsar.plateforme.rest.dto.DemandeIntervention;
+
+import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.UUID;
+
+@Path("/interventions")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class InterventionRest {
+
+    private final InterventionDAO interventionDAO = new InterventionDAO();
+    private final AmbulanceDAO ambulanceDAO = new AmbulanceDAO();
+
+    // ===================== READ =====================
+    @GET
+    public List<Intervention> lister() {
+        return interventionDAO.findToutesAvecConstantes();
+    }
+
+    @GET
+    @Path("/{id}")
+    public Response trouver(@PathParam("id") Long id) {
+        Intervention intervention = interventionDAO.findAvecConstantes(id);
+        if (intervention == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        return Response.ok(intervention).build();
+    }
+
+    // ===================== CREATE =====================
+    @POST
+    public Response creer(DemandeIntervention demande, @Context UriInfo uriInfo) {
+        String erreur = validerDemande(demande, true);
+        if (erreur != null) {
+            return ReponsesApi.requeteInvalide(erreur);
+        }
+        Ambulance ambulance = ambulanceDAO.findByImmatriculation(demande.getImmatriculationAmbulance());
+        if (ambulance == null) {
+            return ReponsesApi.introuvable("Aucune ambulance immatriculee " + demande.getImmatriculationAmbulance() + ".");
+        }
+        if (ambulance.getStatut() != StatutAmbulance.DISPONIBLE) {
+            return ReponsesApi.conflit("L'ambulance " + ambulance.getImmatriculation()
+                    + " n'est pas disponible (statut : " + ambulance.getStatut() + ").");
+        }
+
+        Intervention intervention = new Intervention();
+        intervention.setCodeIntervention(genererCode());
+        intervention.setAmbulance(ambulance);
+        intervention.setSuspicion(demande.getSuspicion());
+        intervention.setAgePatient(demande.getAgePatient());
+        intervention.setSexe(demande.getSexe());
+        intervention.setLatitudePatient(demande.getLatitudePatient());
+        intervention.setLongitudePatient(demande.getLongitudePatient());
+        intervention.setStatut(StatutIntervention.CREEE);
+        intervention.setDateCreation(LocalDateTime.now());
+
+        ConstantesVitales mesures = demande.getConstantes();
+        mesures.setId(null);
+        mesures.setDateMesure(LocalDateTime.now());
+        intervention.ajouterConstantes(mesures);
+
+        interventionDAO.save(intervention); // les constantes sont enregistrees en cascade
+
+        ambulance.setStatut(StatutAmbulance.EN_INTERVENTION);
+        ambulanceDAO.update(ambulance);
+
+        URI adresse = uriInfo.getAbsolutePathBuilder().path(String.valueOf(intervention.getId())).build();
+        return Response.created(adresse).entity(interventionDAO.findAvecConstantes(intervention.getId())).build();
+    }
+
+    /** Ajoute une nouvelle série de mesures (l'état du patient évolue pendant le trajet). */
+    @POST
+    @Path("/{id}/constantes")
+    public Response ajouterConstantes(@PathParam("id") Long id, ConstantesVitales mesures) {
+        Intervention intervention = interventionDAO.findAvecConstantes(id);
+        if (intervention == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        if (intervention.getStatut() == StatutIntervention.ANNULEE) {
+            return ReponsesApi.conflit("Intervention annulee : impossible d'ajouter des mesures.");
+        }
+        String erreur = validerConstantes(mesures);
+        if (erreur != null) {
+            return ReponsesApi.requeteInvalide(erreur);
+        }
+        mesures.setId(null);
+        mesures.setDateMesure(LocalDateTime.now());
+        intervention.ajouterConstantes(mesures);
+        interventionDAO.update(intervention);
+        return Response.status(Response.Status.CREATED).entity(interventionDAO.findAvecConstantes(id)).build();
+    }
+
+    // ===================== UPDATE =====================
+    @PUT
+    @Path("/{id}")
+    public Response modifier(@PathParam("id") Long id, DemandeIntervention demande) {
+        Intervention intervention = interventionDAO.findAvecConstantes(id);
+        if (intervention == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        if (intervention.getStatut() == StatutIntervention.ANNULEE) {
+            return ReponsesApi.conflit("Intervention annulee : modification impossible.");
+        }
+        String erreur = validerDemande(demande, false);
+        if (erreur != null) {
+            return ReponsesApi.requeteInvalide(erreur);
+        }
+        intervention.setSuspicion(demande.getSuspicion());
+        intervention.setAgePatient(demande.getAgePatient());
+        intervention.setSexe(demande.getSexe());
+        intervention.setLatitudePatient(demande.getLatitudePatient());
+        intervention.setLongitudePatient(demande.getLongitudePatient());
+        interventionDAO.update(intervention);
+        return Response.ok(interventionDAO.findAvecConstantes(id)).build();
+    }
+
+    // ===================== DELETE (annulation) =====================
+    /**
+     * Une intervention médicale n'est jamais effacée (traçabilité) :
+     * DELETE la passe au statut ANNULEE et libère l'ambulance.
+     */
+    @DELETE
+    @Path("/{id}")
+    public Response annuler(@PathParam("id") Long id) {
+        Intervention intervention = interventionDAO.findAvecConstantes(id);
+        if (intervention == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        if (intervention.getStatut() == StatutIntervention.ANNULEE) {
+            return ReponsesApi.conflit("Cette intervention est deja annulee.");
+        }
+        intervention.setStatut(StatutIntervention.ANNULEE);
+        interventionDAO.update(intervention);
+
+        Ambulance ambulance = intervention.getAmbulance();
+        ambulance.setStatut(StatutAmbulance.DISPONIBLE);
+        ambulanceDAO.update(ambulance);
+
+        return Response.ok(interventionDAO.findAvecConstantes(id)).build();
+    }
+
+    // ===================== Validation =====================
+    private String validerDemande(DemandeIntervention demande, boolean creation) {
+        if (demande == null) {
+            return "Le corps de la requete est vide.";
+        }
+        if (creation && ReponsesApi.estVide(demande.getImmatriculationAmbulance())) {
+            return "immatriculationAmbulance est obligatoire.";
+        }
+        if (demande.getSuspicion() == null) {
+            return "suspicion est obligatoire (AVC, INFARCTUS, POLYTRAUMATISME, DETRESSE_RESPIRATOIRE, "
+                    + "ACCOUCHEMENT, URGENCE_PEDIATRIQUE ou AUTRE).";
+        }
+        if (demande.getAgePatient() < 0 || demande.getAgePatient() > 120) {
+            return "agePatient doit etre compris entre 0 et 120.";
+        }
+        if (demande.getSexe() != null && !demande.getSexe().equals("M") && !demande.getSexe().equals("F")) {
+            return "sexe doit valoir M ou F (ou etre absent).";
+        }
+        if (!ReponsesApi.dansRegionSfax(demande.getLatitudePatient(), demande.getLongitudePatient())) {
+            return "La position du patient doit etre dans la region de Sfax.";
+        }
+        if (creation) {
+            if (demande.getConstantes() == null) {
+                return "Les constantes vitales initiales sont obligatoires.";
+            }
+            return validerConstantes(demande.getConstantes());
+        }
+        return null;
+    }
+
+    /** Valeurs physiologiquement possibles : protège le moteur contre les erreurs de saisie. */
+    private String validerConstantes(ConstantesVitales c) {
+        if (c == null) {
+            return "Le corps de la requete est vide.";
+        }
+        if (c.getFrequenceRespiratoire() < 0 || c.getFrequenceRespiratoire() > 80) {
+            return "frequenceRespiratoire doit etre comprise entre 0 et 80 par minute.";
+        }
+        if (c.getSaturationO2() < 50 || c.getSaturationO2() > 100) {
+            return "saturationO2 doit etre comprise entre 50 et 100 %.";
+        }
+        if (c.getPressionSystolique() < 40 || c.getPressionSystolique() > 300) {
+            return "pressionSystolique doit etre comprise entre 40 et 300 mmHg.";
+        }
+        if (c.getFrequenceCardiaque() < 20 || c.getFrequenceCardiaque() > 250) {
+            return "frequenceCardiaque doit etre comprise entre 20 et 250 par minute.";
+        }
+        if (c.getConscience() == null) {
+            return "conscience est obligatoire (ALERTE, CONFUSION, REPONSE_VOIX, REPONSE_DOULEUR ou AUCUNE_REPONSE).";
+        }
+        if (c.getTemperature() < 30 || c.getTemperature() > 45) {
+            return "temperature doit etre comprise entre 30 et 45 degres.";
+        }
+        if (c.getScoreGlasgow() != null && (c.getScoreGlasgow() < 3 || c.getScoreGlasgow() > 15)) {
+            return "scoreGlasgow doit etre compris entre 3 et 15.";
+        }
+        return null;
+    }
+
+    /** Ex : INT-20261202-4F9A */
+    private String genererCode() {
+        return "INT-" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) + "-"
+                + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+    }
+}
