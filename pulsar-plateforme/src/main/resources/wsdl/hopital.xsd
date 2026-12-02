@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is XML-WS Runtime 4.0.4 git-revision#50dbfd3. --><xs:schema xmlns:tns="http://pulsar.fss.tn/hopital" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://pulsar.fss.tn/hopital">
+
+    <xs:element name="DemandeInvalideException" type="tns:DemandeInvalideException"/>
+
+    <xs:element name="annulerReservation" type="tns:annulerReservation"/>
+
+    <xs:element name="annulerReservationResponse" type="tns:annulerReservationResponse"/>
+
+    <xs:element name="confirmerArrivee" type="tns:confirmerArrivee"/>
+
+    <xs:element name="confirmerArriveeResponse" type="tns:confirmerArriveeResponse"/>
+
+    <xs:element name="consulterReservation" type="tns:consulterReservation"/>
+
+    <xs:element name="consulterReservationResponse" type="tns:consulterReservationResponse"/>
+
+    <xs:element name="getBulletinCapacite" type="tns:getBulletinCapacite"/>
+
+    <xs:element name="getBulletinCapaciteResponse" type="tns:getBulletinCapaciteResponse"/>
+
+    <xs:element name="preReserverLit" type="tns:preReserverLit"/>
+
+    <xs:element name="preReserverLitResponse" type="tns:preReserverLitResponse"/>
+
+    <xs:complexType name="getBulletinCapacite">
+        <xs:sequence/>
+    </xs:complexType>
+
+    <xs:complexType name="getBulletinCapaciteResponse">
+        <xs:sequence>
+            <xs:element name="bulletinXml" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="consulterReservation">
+        <xs:sequence>
+            <xs:element name="numeroReservation" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="consulterReservationResponse">
+        <xs:sequence>
+            <xs:element name="resultat" type="tns:resultatReservation" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="resultatReservation">
+        <xs:sequence>
+            <xs:element name="code" type="xs:string" minOccurs="0"/>
+            <xs:element name="codeHopital" type="xs:string" minOccurs="0"/>
+            <xs:element name="dateExpiration" type="xs:string" minOccurs="0"/>
+            <xs:element name="message" type="xs:string" minOccurs="0"/>
+            <xs:element name="numeroLit" type="xs:string" minOccurs="0"/>
+            <xs:element name="numeroReservation" type="xs:string" minOccurs="0"/>
+            <xs:element name="specialite" type="xs:string" minOccurs="0"/>
+            <xs:element name="statut" type="xs:string" minOccurs="0"/>
+            <xs:element name="succes" type="xs:boolean"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DemandeInvalideException">
+        <xs:sequence>
+            <xs:element name="message" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="preReserverLit">
+        <xs:sequence>
+            <xs:element name="codeIntervention" type="xs:string" minOccurs="0"/>
+            <xs:element name="specialite" type="tns:specialite" minOccurs="0"/>
+            <xs:element name="gravite" type="xs:int"/>
+            <xs:element name="delaiArriveeMinutes" type="xs:int"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="preReserverLitResponse">
+        <xs:sequence>
+            <xs:element name="resultat" type="tns:resultatReservation" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="annulerReservation">
+        <xs:sequence>
+            <xs:element name="numeroReservation" type="xs:string" minOccurs="0"/>
+            <xs:element name="motif" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="annulerReservationResponse">
+        <xs:sequence>
+            <xs:element name="resultat" type="tns:resultatReservation" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="confirmerArrivee">
+        <xs:sequence>
+            <xs:element name="numeroReservation" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="confirmerArriveeResponse">
+        <xs:sequence>
+            <xs:element name="resultat" type="tns:resultatReservation" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="specialite">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="CARDIOLOGIE"/>
+            <xs:enumeration value="NEUROLOGIE"/>
+            <xs:enumeration value="REANIMATION"/>
+            <xs:enumeration value="TRAUMATOLOGIE"/>
+            <xs:enumeration value="NEUROCHIRURGIE"/>
+            <xs:enumeration value="PNEUMOLOGIE"/>
+            <xs:enumeration value="PEDIATRIE"/>
+            <xs:enumeration value="MATERNITE"/>
+            <xs:enumeration value="CHIRURGIE_GENERALE"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>
