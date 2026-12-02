@@ -3,7 +3,7 @@ package tn.fss.pulsar.hopital.dao;
 import tn.fss.pulsar.commun.modele.Specialite;
 import tn.fss.pulsar.hopital.model.Lit;
 import tn.fss.pulsar.hopital.model.StatutLit;
-
+import java.util.List;
 public class LitDAO extends GenericDAO<Lit> {
 
     public LitDAO() {
@@ -49,5 +49,16 @@ public class LitDAO extends GenericDAO<Lit> {
                 .getResultStream()
                 .findFirst()
                 .orElse(null));
+    }
+    /**
+     * Comptage de tous les lits par spécialité et par statut, en UNE seule requête.
+     * Chaque ligne : [Specialite, StatutLit, Long]
+     */
+    public List<Object[]> compterParSpecialiteEtStatut() {
+        return executerEnLecture(em -> em.createQuery(
+                        "SELECT s.specialite, l.statut, COUNT(l) FROM Lit l JOIN l.service s "
+                                + "GROUP BY s.specialite, l.statut",
+                        Object[].class)
+                .getResultList());
     }
 }
