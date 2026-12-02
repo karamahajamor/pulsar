@@ -27,5 +27,6 @@
         <hibernate.version>6.6.56.Final</hibernate.version>
         <bytebuddy.version>1.17.8</bytebuddy.version>
         <mysql.version>8.3.0</mysql.version>
+        <jersey.version>3.1.11</jersey.version>
     </properties>
 </project>

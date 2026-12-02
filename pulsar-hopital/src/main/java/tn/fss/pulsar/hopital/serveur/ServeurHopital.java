@@ -7,7 +7,6 @@ import tn.fss.pulsar.hopital.dao.GestionnaireJpa;
 import tn.fss.pulsar.hopital.service.ServiceCapaciteHopitalImpl;
 import tn.fss.pulsar.hopital.service.ServiceReservation;
 import tn.fss.pulsar.hopital.simulation.SimulateurActivite;
-
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;

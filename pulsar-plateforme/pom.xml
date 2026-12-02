@@ -11,6 +11,52 @@
 
     <artifactId>pulsar-plateforme</artifactId>
     <packaging>war</packaging>
+    <dependencies>
+        <!-- Notre module commun : XSD, validation, XPath, enumerations -->
+        <dependency>
+            <groupId>tn.fss.pulsar</groupId>
+            <artifactId>pulsar-commun</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- JAX-RS / Jersey : exposer les services REST dans Tomcat -->
+        <dependency>
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- Injection de dependances interne de Jersey (obligatoire depuis Jersey 2.26) -->
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- Conversion automatique Java <-> JSON -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-binding</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <!-- JPA / Hibernate / MySQL (utilises a l'etape 5B) -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>${hibernate.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.bytebuddy</groupId>
+            <artifactId>byte-buddy</artifactId>
+            <version>${bytebuddy.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql.version}</version>
+        </dependency>
+    </dependencies>
     <build>
         <finalName>pulsar</finalName>
         <plugins>
