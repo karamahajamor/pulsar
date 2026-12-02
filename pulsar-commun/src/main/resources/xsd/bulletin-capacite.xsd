@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+    <!-- ===================== Types simples ===================== -->
+
+    <xs:simpleType name="CodeHopitalType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{2,6}(-[A-Z]{2,6})?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TypeEtablissementEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="CHU"/>
+            <xs:enumeration value="HOPITAL_REGIONAL"/>
+            <xs:enumeration value="CLINIQUE_PRIVEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="LatitudeSfaxType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="34.0"/>
+            <xs:maxInclusive value="35.5"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="LongitudeSfaxType">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="10.0"/>
+            <xs:maxInclusive value="11.5"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="SpecialiteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="CARDIOLOGIE"/>
+            <xs:enumeration value="NEUROLOGIE"/>
+            <xs:enumeration value="REANIMATION"/>
+            <xs:enumeration value="TRAUMATOLOGIE"/>
+            <xs:enumeration value="NEUROCHIRURGIE"/>
+            <xs:enumeration value="PNEUMOLOGIE"/>
+            <xs:enumeration value="PEDIATRIE"/>
+            <xs:enumeration value="MATERNITE"/>
+            <xs:enumeration value="CHIRURGIE_GENERALE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="TypeEquipementEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="SCANNER"/>
+            <xs:enumeration value="IRM"/>
+            <xs:enumeration value="SALLE_CATHETERISME"/>
+            <xs:enumeration value="BLOC_OPERATOIRE"/>
+            <xs:enumeration value="RESPIRATEUR"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="NiveauAlerteEnum">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="NORMAL"/>
+            <xs:enumeration value="TENSION"/>
+            <xs:enumeration value="SATURATION"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="AttenteMinutesType">
+        <xs:restriction base="xs:nonNegativeInteger">
+            <xs:maxInclusive value="720"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="NomType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="3"/>
+            <xs:maxLength value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- ===================== Types complexes ===================== -->
+
+    <xs:complexType name="EtablissementType">
+        <xs:sequence>
+            <xs:element name="nom" type="NomType"/>
+            <xs:element name="type" type="TypeEtablissementEnum"/>
+            <xs:element name="latitude" type="LatitudeSfaxType"/>
+            <xs:element name="longitude" type="LongitudeSfaxType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="ServiceType">
+        <xs:sequence>
+            <xs:element name="litsTotal" type="xs:positiveInteger"/>
+            <xs:element name="litsDisponibles" type="xs:nonNegativeInteger"/>
+            <xs:element name="litsReserves" type="xs:nonNegativeInteger"/>
+            <xs:element name="sortiesPrevues2h" type="xs:nonNegativeInteger"/>
+            <xs:element name="specialisteDeGarde" type="xs:boolean"/>
+        </xs:sequence>
+        <xs:attribute name="specialite" type="SpecialiteEnum" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="EquipementType">
+        <xs:attribute name="type" type="TypeEquipementEnum" use="required"/>
+        <xs:attribute name="operationnel" type="xs:boolean" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="UrgencesType">
+        <xs:sequence>
+            <xs:element name="attenteMoyenneMinutes" type="AttenteMinutesType"/>
+            <xs:element name="niveauAlerte" type="NiveauAlerteEnum"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ===================== Élément racine ===================== -->
+
+    <xs:element name="bulletinCapacite">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="etablissement" type="EtablissementType"/>
+                <xs:element name="services">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="service" type="ServiceType" minOccurs="1" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="equipements">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="equipement" type="EquipementType" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="urgences" type="UrgencesType"/>
+            </xs:sequence>
+            <xs:attribute name="codeHopital" type="CodeHopitalType" use="required"/>
+            <xs:attribute name="horodatage" type="xs:dateTime" use="required"/>
+        </xs:complexType>
+
+        <!-- Une spécialité ne peut apparaître qu'une seule fois -->
+        <xs:unique name="specialiteUnique">
+            <xs:selector xpath="services/service"/>
+            <xs:field xpath="@specialite"/>
+        </xs:unique>
+
+        <!-- Un type d'équipement ne peut apparaître qu'une seule fois -->
+        <xs:unique name="equipementUnique">
+            <xs:selector xpath="equipements/equipement"/>
+            <xs:field xpath="@type"/>
+        </xs:unique>
+    </xs:element>
+
+</xs:schema>

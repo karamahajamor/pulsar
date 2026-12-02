@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TEST INVALIDE : specialite inconnue (DENTISTE) - viole xs:enumeration de SpecialiteEnum -->
+<bulletinCapacite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:noNamespaceSchemaLocation="../xsd/bulletin-capacite.xsd"
+                  codeHopital="CHU-HB"
+                  horodatage="2026-12-02T11:30:00">
+    <etablissement>
+        <nom>CHU Habib Bourguiba</nom>
+        <type>CHU</type>
+        <latitude>34.7353</latitude>
+        <longitude>10.7499</longitude>
+    </etablissement>
+    <services>
+        <service specialite="CARDIOLOGIE">
+            <litsTotal>24</litsTotal>
+            <litsDisponibles>2</litsDisponibles>
+            <litsReserves>1</litsReserves>
+            <sortiesPrevues2h>1</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="NEUROLOGIE">
+            <litsTotal>18</litsTotal>
+            <litsDisponibles>1</litsDisponibles>
+            <litsReserves>0</litsReserves>
+            <sortiesPrevues2h>2</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="REANIMATION">
+            <litsTotal>12</litsTotal>
+            <litsDisponibles>0</litsDisponibles>
+            <litsReserves>0</litsReserves>
+            <sortiesPrevues2h>1</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="DENTISTE">
+            <litsTotal>30</litsTotal>
+            <litsDisponibles>4</litsDisponibles>
+            <litsReserves>1</litsReserves>
+            <sortiesPrevues2h>0</sortiesPrevues2h>
+            <specialisteDeGarde>false</specialisteDeGarde>
+        </service>
+    </services>
+    <equipements>
+        <equipement type="SCANNER" operationnel="true"/>
+        <equipement type="IRM" operationnel="true"/>
+        <equipement type="SALLE_CATHETERISME" operationnel="true"/>
+        <equipement type="BLOC_OPERATOIRE" operationnel="true"/>
+    </equipements>
+    <urgences>
+        <attenteMoyenneMinutes>45</attenteMoyenneMinutes>
+        <niveauAlerte>TENSION</niveauAlerte>
+    </urgences>
+</bulletinCapacite>

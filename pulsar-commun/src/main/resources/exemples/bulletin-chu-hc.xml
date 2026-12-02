@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bulletinCapacite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:noNamespaceSchemaLocation="../xsd/bulletin-capacite.xsd"
+                  codeHopital="CHU-HC"
+                  horodatage="2026-12-02T11:30:00">
+    <etablissement>
+        <nom>CHU Hedi Chaker</nom>
+        <type>CHU</type>
+        <latitude>34.7432</latitude>
+        <longitude>10.7445</longitude>
+    </etablissement>
+    <services>
+        <service specialite="CARDIOLOGIE">
+            <litsTotal>20</litsTotal>
+            <litsDisponibles>3</litsDisponibles>
+            <litsReserves>0</litsReserves>
+            <sortiesPrevues2h>1</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="NEUROLOGIE">
+            <litsTotal>16</litsTotal>
+            <litsDisponibles>3</litsDisponibles>
+            <litsReserves>0</litsReserves>
+            <sortiesPrevues2h>0</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="PEDIATRIE">
+            <litsTotal>25</litsTotal>
+            <litsDisponibles>6</litsDisponibles>
+            <litsReserves>1</litsReserves>
+            <sortiesPrevues2h>2</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+        <service specialite="MATERNITE">
+            <litsTotal>28</litsTotal>
+            <litsDisponibles>5</litsDisponibles>
+            <litsReserves>0</litsReserves>
+            <sortiesPrevues2h>1</sortiesPrevues2h>
+            <specialisteDeGarde>true</specialisteDeGarde>
+        </service>
+    </services>
+    <equipements>
+        <equipement type="SCANNER" operationnel="false"/>
+        <equipement type="BLOC_OPERATOIRE" operationnel="true"/>
+        <equipement type="RESPIRATEUR" operationnel="true"/>
+    </equipements>
+    <urgences>
+        <attenteMoyenneMinutes>25</attenteMoyenneMinutes>
+        <niveauAlerte>NORMAL</niveauAlerte>
+    </urgences>
+</bulletinCapacite>
