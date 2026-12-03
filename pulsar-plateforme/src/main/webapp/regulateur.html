@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PULSAR - Régulation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="css/pulsar.css">
+</head>
+<body>
+<header class="bandeau">
+    <a class="logo" href="index.html"><span class="pouls"></span>PULSAR</a>
+    <nav>
+        <a href="ambulance.html">Ambulance</a>
+        <a href="regulateur.html" class="actif">Régulation</a>
+        <a href="hopital.html">Hôpital</a>
+    </nav>
+</header>
+
+<main>
+    <h1>Tableau de bord de régulation</h1>
+    <p class="sous-titre">État du réseau hospitalier de Sfax, interrogé en temps réel (SOAP, validation XSD et XPath).</p>
+
+    <section class="grille grille-4">
+        <div class="carte indicateur">
+            <span class="libelle">Hôpitaux utilisables</span>
+            <span class="valeur" id="kpi-hopitaux">…</span>
+        </div>
+        <div class="carte indicateur">
+            <span class="libelle">Lits libres</span>
+            <span class="valeur" id="kpi-lits">…</span>
+        </div>
+        <div class="carte indicateur">
+            <span class="libelle">Ambulances disponibles</span>
+            <span class="valeur" id="kpi-ambulances">…</span>
+        </div>
+        <div class="carte indicateur">
+            <span class="libelle">Dernière mise à jour</span>
+            <span class="valeur" id="kpi-maj">…</span>
+            <span class="detail" id="kpi-duree"></span>
+        </div>
+    </section>
+
+    <div class="barre-outils">
+        <span class="info">Actualisation automatique dans <strong id="prochaine">15</strong> s</span>
+        <button class="bouton secondaire" id="bouton-actualiser">Actualiser maintenant</button>
+    </div>
+
+    <section class="regulation">
+        <div class="carte"><div id="carte"></div></div>
+        <div class="liste-hopitaux" id="liste-hopitaux"></div>
+    </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/pulsar.js"></script>
+<script src="js/regulateur.js"></script>
+</body>
+</html>

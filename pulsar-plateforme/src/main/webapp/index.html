@@ -2,11 +2,93 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PULSAR</title>
+    <link rel="stylesheet" href="css/pulsar.css">
 </head>
 <body>
-<h1>PULSAR</h1>
-<p>Plateforme d'Urgence pour la Localisation et la Selection Automatique des Ressources hospitalieres.</p>
-<p>Interface en construction. Etat de l'API : <a href="api/statut">api/statut</a></p>
+<header class="bandeau">
+    <a class="logo" href="index.html"><span class="pouls"></span>PULSAR</a>
+    <nav>
+        <a href="ambulance.html">Ambulance</a>
+        <a href="regulateur.html">Régulation</a>
+        <a href="hopital.html">Hôpital</a>
+    </nav>
+</header>
+
+<main>
+    <section class="accueil-titre">
+        <h1>Du patient au bon lit, avant même l'arrivée de l'ambulance</h1>
+        <p class="slogan">
+            Plateforme d'Urgence pour la Localisation et la Sélection Automatique des Ressources
+            hospitalières de la région de Sfax.
+        </p>
+    </section>
+
+    <section class="grille grille-4" style="margin: 18px 0 26px;">
+        <div class="carte indicateur">
+            <span class="libelle">Plateforme</span>
+            <span class="valeur" id="etat-plateforme">…</span>
+        </div>
+        <div class="carte indicateur">
+            <span class="libelle">Hôpitaux en ligne</span>
+            <span class="valeur" id="etat-hopitaux">…</span>
+        </div>
+        <div class="carte indicateur">
+            <span class="libelle">Lits libres dans le réseau</span>
+            <span class="valeur" id="etat-lits">…</span>
+        </div>
+    </section>
+
+    <section class="grille grille-3">
+        <article class="carte role">
+            <span class="icone">🚑</span>
+            <h2>Ambulance</h2>
+            <p>Saisir la suspicion et les constantes du patient, obtenir en quelques secondes
+                l'établissement le plus adapté.</p>
+            <a class="bouton" href="ambulance.html">Ouvrir l'écran ambulance</a>
+        </article>
+        <article class="carte role">
+            <span class="icone">🗺️</span>
+            <h2>Régulation</h2>
+            <p>Suivre le réseau hospitalier en temps réel, valider les recommandations du moteur
+                et réserver les lits.</p>
+            <a class="bouton" href="regulateur.html">Ouvrir le tableau de bord</a>
+        </article>
+        <article class="carte role">
+            <span class="icone">🏥</span>
+            <h2>Hôpital</h2>
+            <p>Voir les patients attendus, leur gravité et leur heure d'arrivée, pour préparer
+                l'équipe à l'avance.</p>
+            <a class="bouton" href="hopital.html">Ouvrir l'écran hôpital</a>
+        </article>
+    </section>
+</main>
+
+<script src="js/pulsar.js"></script>
+<script>
+    async function chargerEtat() {
+        try {
+            const statut = await appelApi("/statut");
+            document.getElementById("etat-plateforme").textContent =
+                statut.statut === "EN_LIGNE" ? "En ligne" : statut.statut;
+        } catch (e) {
+            document.getElementById("etat-plateforme").textContent = "Hors ligne";
+        }
+        try {
+            const reseau = await appelApi("/reseau/capacites");
+            document.getElementById("etat-hopitaux").textContent =
+                reseau.nombreUtilisables + " / " + reseau.nombreHopitaux;
+            const lits = reseau.hopitaux
+                .filter(h => h.utilisable)
+                .reduce((total, h) => total + (h.totalLitsDisponibles || 0), 0);
+            document.getElementById("etat-lits").textContent = lits;
+        } catch (e) {
+            document.getElementById("etat-hopitaux").textContent = "?";
+            document.getElementById("etat-lits").textContent = "?";
+        }
+    }
+    chargerEtat();
+</script>
 </body>
 </html>

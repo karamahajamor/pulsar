@@ -1,0 +1,289 @@
+/* ==================== PULSAR : charte graphique ==================== */
+:root {
+    --nuit: #0f1b2d;
+    --bleu: #1e3a5f;
+    --bleu-clair: #e8eef6;
+    --rouge: #e23d4b;
+    --rouge-clair: #fde8ea;
+    --vert: #1f9d63;
+    --vert-clair: #e3f6ec;
+    --orange: #d97a0f;
+    --orange-clair: #fdf1e1;
+    --gris: #6b7684;
+    --gris-clair: #eef0f3;
+    --fond: #f3f5f8;
+    --carte: #ffffff;
+    --bord: #e1e5eb;
+    --texte: #1b2430;
+    --rayon: 12px;
+    --ombre: 0 2px 12px rgba(15, 27, 45, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    line-height: 1.45;
+}
+
+/* ---------- Bandeau ---------- */
+.bandeau {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--nuit);
+    color: #fff;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #fff;
+    text-decoration: none;
+}
+
+.logo .pouls {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rouge);
+    animation: pouls 1.6s infinite;
+}
+
+@keyframes pouls {
+    0%   { box-shadow: 0 0 0 0 rgba(226, 61, 75, 0.7); }
+    70%  { box-shadow: 0 0 0 12px rgba(226, 61, 75, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(226, 61, 75, 0); }
+}
+
+.bandeau nav a {
+    margin-left: 22px;
+    color: #b9c5d6;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.bandeau nav a:hover,
+.bandeau nav a.actif {
+    color: #fff;
+    border-bottom: 2px solid var(--rouge);
+    padding-bottom: 3px;
+}
+
+/* ---------- Mise en page ---------- */
+main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 0; }
+
+.sous-titre { color: var(--gris); margin: 0 0 22px; }
+
+.carte {
+    background: var(--carte);
+    border: 1px solid var(--bord);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
+    padding: 18px;
+}
+
+.grille { display: grid; gap: 18px; }
+.grille-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grille-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* ---------- Indicateurs ---------- */
+.indicateur { display: flex; flex-direction: column; gap: 4px; }
+.indicateur .libelle { color: var(--gris); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.indicateur .valeur { font-size: 28px; font-weight: 700; }
+.indicateur .detail { color: var(--gris); font-size: 13px; }
+
+/* ---------- Pastilles de statut ---------- */
+.pastille {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.pastille.vert   { background: var(--vert-clair);   color: var(--vert); }
+.pastille.orange { background: var(--orange-clair); color: var(--orange); }
+.pastille.rouge  { background: var(--rouge-clair);  color: var(--rouge); }
+.pastille.bleu   { background: var(--bleu-clair);   color: var(--bleu); }
+.pastille.gris   { background: var(--gris-clair);   color: var(--gris); }
+
+/* ---------- Boutons ---------- */
+.bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--bleu);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.bouton:hover { filter: brightness(1.12); }
+.bouton:disabled { opacity: 0.5; cursor: not-allowed; }
+.bouton.secondaire { background: var(--gris-clair); color: var(--texte); }
+.bouton.danger { background: var(--rouge); }
+.bouton.succes { background: var(--vert); }
+
+/* ---------- Tableau de bord de régulation ---------- */
+.barre-outils {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0;
+    flex-wrap: wrap;
+}
+.barre-outils .info { color: var(--gris); font-size: 14px; }
+
+.regulation {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 18px;
+    align-items: start;
+}
+
+#carte {
+    height: 560px;
+    border-radius: 8px;
+    background: var(--bleu-clair);
+}
+
+.liste-hopitaux {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hopital .entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.hopital .resume {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: var(--gris);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+.hopital.hors-ligne { opacity: 0.75; border-style: dashed; }
+.hopital .message { color: var(--gris); font-size: 14px; margin: 0; }
+
+.service { margin-bottom: 8px; }
+.service-ligne { display: flex; justify-content: space-between; font-size: 14px; }
+.service-ligne .reserve { color: var(--bleu); font-weight: 600; }
+
+.jauge {
+    height: 7px;
+    margin-top: 3px;
+    border-radius: 4px;
+    background: var(--gris-clair);
+    overflow: hidden;
+}
+.jauge-remplie { height: 100%; border-radius: 4px; }
+.jauge-remplie.vert   { background: var(--vert); }
+.jauge-remplie.orange { background: var(--orange); }
+.jauge-remplie.rouge  { background: var(--rouge); }
+
+.panne {
+    margin: 10px 0 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--rouge-clair);
+    color: var(--rouge);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Marqueurs de la carte */
+.etiquette-hopital {
+    background: var(--nuit);
+    color: #fff;
+    border: none;
+    font-weight: 700;
+    font-size: 11px;
+}
+.icone-ambulance {
+    font-size: 22px;
+    line-height: 26px;
+    text-align: center;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+.icone-ambulance.occupee { opacity: 0.55; }
+
+/* ---------- Accueil ---------- */
+.accueil-titre {
+    padding: 36px 0 12px;
+}
+.accueil-titre h1 { font-size: 34px; }
+.accueil-titre .slogan { font-size: 18px; color: var(--gris); max-width: 760px; }
+
+.role { display: flex; flex-direction: column; gap: 10px; }
+.role .icone { font-size: 34px; }
+.role p { color: var(--gris); margin: 0; flex: 1; }
+
+/* ---------- Notifications ---------- */
+#notifications {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.notification {
+    min-width: 280px;
+    max-width: 420px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--nuit);
+    color: #fff;
+    box-shadow: var(--ombre);
+    animation: apparition 0.25s ease-out;
+}
+.notification.succes { background: var(--vert); }
+.notification.erreur { background: var(--rouge); }
+
+@keyframes apparition {
+    from { transform: translateY(10px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Écrans étroits (tablette de l'ambulance, téléphone) ---------- */
+@media (max-width: 900px) {
+    .regulation { grid-template-columns: 1fr; }
+    #carte { height: 380px; }
+    .bandeau { flex-direction: column; gap: 8px; }
+    .bandeau nav a { margin: 0 10px; }
+}
