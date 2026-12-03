@@ -1,0 +1,693 @@
+{
+  "info": {
+    "_postman_id": "c3d402f5-eb43-48f4-af1b-d017e8a84001",
+    "name": "PULSAR - Plateforme REST",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60700003",
+    "_collection_link": "https://go.postman.co/collection/60700003-c3d402f5-eb43-48f4-af1b-d017e8a84001?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Reseau",
+      "item": [
+        {
+          "name": "R5 - Hopital inconnu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reseau/hopitaux/INCONNU/bulletin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reseau",
+                "hopitaux",
+                "INCONNU",
+                "bulletin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R1 - Etat du reseau",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reseau/capacites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reseau",
+                "capacites"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "R2 - Bulletin brut",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reseau/hopitaux/CHU-HC/bulletin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reseau",
+                "hopitaux",
+                "CHU-HC",
+                "bulletin"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Hopitaux",
+      "item": [
+        {
+          "name": "H1 - Lister les hopitaux",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H2 - Creer un hopital",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"code\": \"HR-TEST\",\r\n  \"nom\": \"Hopital de test\",\r\n  \"type\": \"HOPITAL_REGIONAL\",\r\n  \"latitude\": 34.53,\r\n  \"longitude\": 10.50,\r\n  \"urlService\": \"http://localhost:8084/pulsar/hopital\",\r\n  \"actif\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H8 - Code en double",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"code\": \"CHU-HB\",\r\n  \"nom\": \"Hopital de test\",\r\n  \"type\": \"HOPITAL_REGIONAL\",\r\n  \"latitude\": 34.53,\r\n  \"longitude\": 10.50,\r\n  \"urlService\": \"http://localhost:8084/pulsar/hopital\",\r\n  \"actif\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H7 - Hopital hors region",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"code\": \"HR-TEST\",\r\n  \"nom\": \"Hopital de test\",\r\n  \"type\": \"HOPITAL_REGIONAL\",\r\n  \"latitude\": 36.8,\r\n  \"longitude\": 10.50,\r\n  \"urlService\": \"http://localhost:8084/pulsar/hopital\",\r\n  \"actif\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H3 - Lire un hopital",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H4 - Modifier un hopital",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"code\": \"HR-TEST\",\r\n  \"nom\": \"Hopital de test modifie\",\r\n  \"type\": \"HOPITAL_REGIONAL\",\r\n  \"latitude\": 34.53,\r\n  \"longitude\": 10.50,\r\n  \"urlService\": \"http://localhost:8084/pulsar/hopital\",\r\n  \"actif\": false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "H5 - Supprimer un hopital",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hopitaux/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "hopitaux",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ambulances",
+      "item": [
+        {
+          "name": "A1 - Lister les ambulances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ambulances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ambulances"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Creer une ambulance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculation\": \"SAMU-SFX-05\",\r\n  \"latitude\": 34.7300,\r\n  \"longitude\": 10.7400\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ambulances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ambulances"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Interventions",
+      "item": [
+        {
+          "name": "I1 - Creer une intervention AVC",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculationAmbulance\": \"SAMU-SFX-01\",\r\n  \"suspicion\": \"AVC\",\r\n  \"agePatient\": 67,\r\n  \"sexe\": \"M\",\r\n  \"latitudePatient\": 34.7500,\r\n  \"longitudePatient\": 10.7200,\r\n  \"constantes\": {\r\n    \"frequenceRespiratoire\": 22,\r\n    \"saturationO2\": 94,\r\n    \"oxygeneSupplementaire\": false,\r\n    \"pressionSystolique\": 175,\r\n    \"frequenceCardiaque\": 98,\r\n    \"conscience\": \"CONFUSION\",\r\n    \"temperature\": 37.2\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I7 - Suspicion inconnue",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculationAmbulance\": \"SAMU-SFX-02\",\r\n  \"suspicion\": \"GRIPPE\",\r\n  \"agePatient\": 67,\r\n  \"sexe\": \"M\",\r\n  \"latitudePatient\": 34.7500,\r\n  \"longitudePatient\": 10.7200,\r\n  \"constantes\": {\r\n    \"frequenceRespiratoire\": 22,\r\n    \"saturationO2\": 94,\r\n    \"oxygeneSupplementaire\": false,\r\n    \"pressionSystolique\": 175,\r\n    \"frequenceCardiaque\": 98,\r\n    \"conscience\": \"CONFUSION\",\r\n    \"temperature\": 37.2\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I6 - Constantes impossibles",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculationAmbulance\": \"SAMU-SFX-02\",\r\n  \"suspicion\": \"AVC\",\r\n  \"agePatient\": 67,\r\n  \"sexe\": \"M\",\r\n  \"latitudePatient\": 34.7500,\r\n  \"longitudePatient\": 10.7200,\r\n  \"constantes\": {\r\n    \"frequenceRespiratoire\": 22,\r\n    \"saturationO2\": 150,\r\n    \"oxygeneSupplementaire\": false,\r\n    \"pressionSystolique\": 175,\r\n    \"frequenceCardiaque\": 98,\r\n    \"conscience\": \"CONFUSION\",\r\n    \"temperature\": 37.2\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I2 - Ajouter des mesures",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"frequenceRespiratoire\": 26,\r\n  \"saturationO2\": 91,\r\n  \"oxygeneSupplementaire\": true,\r\n  \"pressionSystolique\": 185,\r\n  \"frequenceCardiaque\": 110,\r\n  \"conscience\": \"REPONSE_VOIX\",\r\n  \"temperature\": 37.4,\r\n  \"scoreGlasgow\": 12\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions/1/constantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "1",
+                "constantes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I3 - Lister les interventions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I4 - Modifier une intervention",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"suspicion\": \"AVC\",\r\n  \"agePatient\": 68,\r\n  \"sexe\": \"M\",\r\n  \"latitudePatient\": 34.7480,\r\n  \"longitudePatient\": 10.7250\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "I8 - Annuler une intervention",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orientation",
+      "item": [
+        {
+          "name": "O1 - Creer une intervention AVC",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"interventionId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculationAmbulance\": \"SAMU-SFX-02\",\r\n  \"suspicion\": \"AVC\",\r\n  \"agePatient\": 71,\r\n  \"sexe\": \"F\",\r\n  \"latitudePatient\": 34.7500,\r\n  \"longitudePatient\": 10.7200,\r\n  \"constantes\": {\r\n    \"frequenceRespiratoire\": 22,\r\n    \"saturationO2\": 94,\r\n    \"oxygeneSupplementaire\": false,\r\n    \"pressionSystolique\": 175,\r\n    \"frequenceCardiaque\": 98,\r\n    \"conscience\": \"CONFUSION\",\r\n    \"temperature\": 37.2\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O2 - Orienter l'intervention",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/orientation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "orientation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O3 - Relire la decision",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/orientation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "orientation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O4 - Aggraver l'etat du patient",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"frequenceRespiratoire\": 27,\r\n  \"saturationO2\": 90,\r\n  \"oxygeneSupplementaire\": true,\r\n  \"pressionSystolique\": 190,\r\n  \"frequenceCardiaque\": 118,\r\n  \"conscience\": \"REPONSE_DOULEUR\",\r\n  \"temperature\": 37.5,\r\n  \"scoreGlasgow\": 8\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/constantes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "constantes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O6a - Creer une intervention accouchement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set(\"interventionAccouchementId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"immatriculationAmbulance\": \"SAMU-SFX-03\",\r\n  \"suspicion\": \"ACCOUCHEMENT\",\r\n  \"agePatient\": 29,\r\n  \"sexe\": \"F\",\r\n  \"latitudePatient\": 34.7350,\r\n  \"longitudePatient\": 10.7300,\r\n  \"constantes\": {\r\n    \"frequenceRespiratoire\": 18,\r\n    \"saturationO2\": 98,\r\n    \"oxygeneSupplementaire\": false,\r\n    \"pressionSystolique\": 120,\r\n    \"frequenceCardiaque\": 88,\r\n    \"conscience\": \"ALERTE\",\r\n    \"temperature\": 37.0\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/interventions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O6b - Orienter l'accouchement",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionAccouchementId}}/orientation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionAccouchementId}}",
+                "orientation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O7a - Annuler l'accouchement",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionAccouchementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionAccouchementId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "O8 - Terminer le scenario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Statut de la plateforme",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/statut",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "statut"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "interventionId",
+      "value": ""
+    },
+    {
+      "key": "interventionAccouchementId",
+      "value": ""
+    }
+  ]
+}

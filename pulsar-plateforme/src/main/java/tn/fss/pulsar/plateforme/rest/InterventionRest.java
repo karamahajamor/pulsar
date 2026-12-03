@@ -20,7 +20,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
-
+import tn.fss.pulsar.plateforme.dao.DecisionOrientationDAO;
+import tn.fss.pulsar.plateforme.model.DecisionOrientation;
+import tn.fss.pulsar.plateforme.service.ServiceOrientation;
 @Path("/interventions")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -28,7 +30,8 @@ public class InterventionRest {
 
     private final InterventionDAO interventionDAO = new InterventionDAO();
     private final AmbulanceDAO ambulanceDAO = new AmbulanceDAO();
-
+    private final DecisionOrientationDAO decisionDAO = new DecisionOrientationDAO();
+    private final ServiceOrientation serviceOrientation = new ServiceOrientation();
     // ===================== READ =====================
     @GET
     public List<Intervention> lister() {
@@ -156,7 +159,44 @@ public class InterventionRest {
 
         return Response.ok(interventionDAO.findAvecConstantes(id)).build();
     }
+    // ===================== ORIENTATION (moteur intelligent) =====================
 
+    /**
+     * Calcule l'établissement le plus adapté : interroge le réseau, lance le moteur
+     * et enregistre la décision. Pas de corps de requête.
+     */
+    @POST
+    @Path("/{id}/orientation")
+    @Consumes(MediaType.WILDCARD)
+    public Response orienter(@PathParam("id") Long id) {
+        Intervention intervention = interventionDAO.findAvecConstantes(id);
+        if (intervention == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        if (intervention.getStatut() != StatutIntervention.CREEE
+                && intervention.getStatut() != StatutIntervention.ORIENTEE) {
+            return ReponsesApi.conflit("Orientation impossible : l'intervention est au statut "
+                    + intervention.getStatut() + ".");
+        }
+        if (intervention.getConstantes().isEmpty()) {
+            return ReponsesApi.requeteInvalide("Aucune constante vitale : impossible d'evaluer la gravite.");
+        }
+        return Response.ok(serviceOrientation.orienter(intervention)).build();
+    }
+
+    /** Dernière décision d'orientation enregistrée pour cette intervention. */
+    @GET
+    @Path("/{id}/orientation")
+    public Response derniereOrientation(@PathParam("id") Long id) {
+        if (interventionDAO.findById(id) == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        DecisionOrientation decision = decisionDAO.findDernierePourIntervention(id);
+        if (decision == null) {
+            return ReponsesApi.introuvable("Aucune orientation n'a encore ete calculee pour cette intervention.");
+        }
+        return Response.ok(decision).build();
+    }
     // ===================== Validation =====================
     private String validerDemande(DemandeIntervention demande, boolean creation) {
         if (demande == null) {
