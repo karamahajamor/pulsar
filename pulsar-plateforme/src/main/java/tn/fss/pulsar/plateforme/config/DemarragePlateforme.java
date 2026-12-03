@@ -3,10 +3,11 @@ package tn.fss.pulsar.plateforme.config;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
-import tn.fss.pulsar.plateforme.dao.GestionnaireJpa;
-import tn.fss.pulsar.plateforme.reseau.CollecteurCapacites;
 import tn.fss.pulsar.plateforme.client.ClientHopital;
+import tn.fss.pulsar.plateforme.dao.GestionnaireJpa;
 import tn.fss.pulsar.plateforme.moteur.ApprentissageTrafic;
+import tn.fss.pulsar.plateforme.reseau.CollecteurCapacites;
+
 /**
  * Appelé par Tomcat au démarrage et à l'arrêt de l'application :
  * ouvre et ferme proprement la connexion JPA.
@@ -17,20 +18,28 @@ public class DemarragePlateforme implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent evenement) {
         System.out.println("PULSAR : demarrage de la plateforme...");
-        GestionnaireJpa.initialiser();
-        InitialisationDonneesPlateforme.initialiserSiVide();
+        try {
+            GestionnaireJpa.initialiser();
+            InitialisationDonneesPlateforme.initialiserSiVide();
+        } catch (RuntimeException e) {
+            // On affiche la cause complete dans la console avant d'arreter le demarrage
+            System.err.println("PULSAR : ECHEC DU DEMARRAGE -> " + e);
+            e.printStackTrace();
+            throw e;
+        }
+
         try {
             ApprentissageTrafic.charger();
         } catch (RuntimeException e) {
             // L'apprentissage est un bonus : on demarre quand meme avec les estimations theoriques
             System.err.println("PULSAR : apprentissage non charge (" + e.getMessage() + ")");
         }
-        // Prechauffage du client SOAP en arriere-plan, sans ralentir le demarrage
+
+        // Prechauffage en arriere-plan, sans ralentir le demarrage
         Thread prechauffage = new Thread(() -> {
             long debut = System.currentTimeMillis();
             ClientHopital.prechauffer();
             try {
-                // Une interrogation complete initialise toute la chaine : SOAP, HTTP, XSD, XPath, JPA
                 CollecteurCapacites.interrogerReseau();
             } catch (Exception e) {
                 System.out.println("PULSAR : prechauffage partiel (" + e.getMessage() + ")");

@@ -4,6 +4,8 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.container.ContainerRequestContext;      // <-- SECURITE
+import jakarta.ws.rs.core.Context;                             // <-- SECURITE
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import tn.fss.pulsar.plateforme.dao.DecisionOrientationDAO;
@@ -15,7 +17,11 @@ import tn.fss.pulsar.plateforme.model.DecisionOrientation;
 import tn.fss.pulsar.plateforme.model.Hopital;
 import tn.fss.pulsar.plateforme.model.Intervention;
 import tn.fss.pulsar.plateforme.model.ReservationLit;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- SECURITE
 import tn.fss.pulsar.plateforme.model.StatutIntervention;
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- SECURITE
+import tn.fss.pulsar.plateforme.securite.FiltreSecurite;       // <-- SECURITE
+import tn.fss.pulsar.plateforme.securite.Session;              // <-- SECURITE
 import tn.fss.pulsar.plateforme.service.ServiceReservationLit;
 
 import java.time.LocalDateTime;
@@ -43,6 +49,7 @@ public class RegulationRest {
     // =====================================================================
     @GET
     @Path("/interventions")
+    @Autorise({Role.REGULATEUR, Role.ADMIN})                   // <-- SECURITE
     public List<Map<String, Object>> interventionsEnCours() {
         List<Map<String, Object>> resultat = new ArrayList<>();
         for (Intervention intervention : interventionDAO.findEnCours()) {
@@ -82,10 +89,18 @@ public class RegulationRest {
     // =====================================================================
     @GET
     @Path("/hopitaux/{code}/arrivees")
-    public Response arriveesAttendues(@PathParam("code") String code) {
+    @Autorise({Role.HOPITAL, Role.REGULATEUR, Role.ADMIN})     // <-- SECURITE
+    public Response arriveesAttendues(@PathParam("code") String code,
+                                      @Context ContainerRequestContext requete) {
         Hopital hopital = hopitalDAO.findByCode(code);
         if (hopital == null) {
             return ReponsesApi.introuvable("Aucun hopital avec le code " + code + ".");
+        }
+
+        // <-- SECURITE : cloisonnement, un hopital ne voit que ses propres patients attendus
+        Session session = (Session) requete.getProperty(FiltreSecurite.PROPRIETE_SESSION);
+        if (session.role() == Role.HOPITAL && !code.equals(session.codeHopital())) {
+            return ReponsesApi.erreur(403, "Acces refuse : vous ne pouvez consulter que votre etablissement.");
         }
 
         List<Map<String, Object>> arrivees = new ArrayList<>();

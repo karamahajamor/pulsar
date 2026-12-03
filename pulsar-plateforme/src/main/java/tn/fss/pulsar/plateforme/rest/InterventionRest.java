@@ -1,21 +1,26 @@
 package tn.fss.pulsar.plateforme.rest;
-import tn.fss.pulsar.plateforme.dao.ReservationLitDAO;
-import tn.fss.pulsar.plateforme.model.ReservationLit;
-import tn.fss.pulsar.plateforme.service.ExceptionMetier;
-import tn.fss.pulsar.plateforme.service.ServiceReservationLit;
+
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import tn.fss.pulsar.plateforme.dao.AmbulanceDAO;
+import tn.fss.pulsar.plateforme.dao.DecisionOrientationDAO;
 import tn.fss.pulsar.plateforme.dao.InterventionDAO;
 import tn.fss.pulsar.plateforme.model.Ambulance;
 import tn.fss.pulsar.plateforme.model.ConstantesVitales;
+import tn.fss.pulsar.plateforme.model.DecisionOrientation;
 import tn.fss.pulsar.plateforme.model.Intervention;
+import tn.fss.pulsar.plateforme.model.ReservationLit;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- SECURITE
 import tn.fss.pulsar.plateforme.model.StatutAmbulance;
 import tn.fss.pulsar.plateforme.model.StatutIntervention;
 import tn.fss.pulsar.plateforme.rest.dto.DemandeIntervention;
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- SECURITE
+import tn.fss.pulsar.plateforme.service.ExceptionMetier;
+import tn.fss.pulsar.plateforme.service.ServiceOrientation;
+import tn.fss.pulsar.plateforme.service.ServiceReservationLit;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -23,12 +28,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
-import tn.fss.pulsar.plateforme.dao.DecisionOrientationDAO;
-import tn.fss.pulsar.plateforme.model.DecisionOrientation;
-import tn.fss.pulsar.plateforme.service.ServiceOrientation;
+
 @Path("/interventions")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Autorise({Role.REGULATEUR, Role.AMBULANCIER, Role.ADMIN})     // <-- SECURITE : le terrain et la regulation
 public class InterventionRest {
 
     private final InterventionDAO interventionDAO = new InterventionDAO();
@@ -36,7 +40,7 @@ public class InterventionRest {
     private final DecisionOrientationDAO decisionDAO = new DecisionOrientationDAO();
     private final ServiceOrientation serviceOrientation = new ServiceOrientation();
     private final ServiceReservationLit serviceReservation = new ServiceReservationLit();
-    private final ReservationLitDAO reservationDAO = new ReservationLitDAO();
+
     // ===================== READ =====================
     @GET
     public List<Intervention> lister() {
@@ -143,7 +147,7 @@ public class InterventionRest {
     // ===================== DELETE (annulation) =====================
     /**
      * Une intervention médicale n'est jamais effacée (traçabilité) :
-     * DELETE la passe au statut ANNULEE et libère l'ambulance.
+     * DELETE la passe au statut ANNULEE, libère le lit éventuel et l'ambulance.
      */
     @DELETE
     @Path("/{id}")
@@ -155,6 +159,7 @@ public class InterventionRest {
         if (intervention.getStatut() == StatutIntervention.ANNULEE) {
             return ReponsesApi.conflit("Cette intervention est deja annulee.");
         }
+
         // Si un lit est reserve, on le libere d'abord aupres de l'hopital
         if (intervention.getStatut() == StatutIntervention.LIT_RESERVE) {
             try {
@@ -165,6 +170,7 @@ public class InterventionRest {
             }
             intervention = interventionDAO.findAvecConstantes(id);
         }
+
         intervention.setStatut(StatutIntervention.ANNULEE);
         interventionDAO.update(intervention);
 
@@ -174,6 +180,7 @@ public class InterventionRest {
 
         return Response.ok(interventionDAO.findAvecConstantes(id)).build();
     }
+
     // ===================== ORIENTATION (moteur intelligent) =====================
 
     /**
@@ -212,12 +219,14 @@ public class InterventionRest {
         }
         return Response.ok(decision).build();
     }
+
     // ===================== RESERVATION DU LIT (SOAP vers l'hopital) =====================
 
     /** Réserve un lit dans l'hôpital de la décision validée. Pas de corps de requête. */
     @POST
     @Path("/{id}/reservation")
     @Consumes(MediaType.WILDCARD)
+    @Autorise({Role.REGULATEUR})                               // <-- SECURITE : seul le regulateur engage un lit
     public Response reserver(@PathParam("id") Long id) {
         ReservationLit reservation = serviceReservation.reserver(id);
         return Response.status(Response.Status.CREATED).entity(reservation).build();
@@ -226,10 +235,12 @@ public class InterventionRest {
     /** Annule la réservation active, par exemple ?motif=Patient redirige */
     @DELETE
     @Path("/{id}/reservation")
+    @Autorise({Role.REGULATEUR})                               // <-- SECURITE
     public Response annulerReservation(@PathParam("id") Long id,
                                        @QueryParam("motif") @DefaultValue("Annulation par le regulateur") String motif) {
         return Response.ok(serviceReservation.annuler(id, motif)).build();
     }
+
     /**
      * Arrivée du patient à l'hôpital. Pas de corps de requête.
      * Paramètre facultatif ?dureeReelleMinutes=18 pour simuler la durée réelle du trajet.
@@ -244,6 +255,7 @@ public class InterventionRest {
         }
         return Response.ok(serviceReservation.confirmerArrivee(id, dureeReelleMinutes)).build();
     }
+
     /** Historique des réservations, synchronisé avec les hôpitaux. */
     @GET
     @Path("/{id}/reservations")

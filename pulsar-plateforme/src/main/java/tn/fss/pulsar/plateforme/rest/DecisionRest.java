@@ -10,7 +10,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import tn.fss.pulsar.plateforme.dao.DecisionOrientationDAO;
 import tn.fss.pulsar.plateforme.model.DecisionOrientation;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- SECURITE
 import tn.fss.pulsar.plateforme.model.StatutIntervention;
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- SECURITE
 
 import java.time.LocalDateTime;
 
@@ -19,6 +21,7 @@ import java.time.LocalDateTime;
  */
 @Path("/decisions")
 @Produces(MediaType.APPLICATION_JSON)
+@Autorise({Role.REGULATEUR, Role.AMBULANCIER, Role.ADMIN})     // <-- SECURITE : consultation
 public class DecisionRest {
 
     private final DecisionOrientationDAO dao = new DecisionOrientationDAO();
@@ -37,6 +40,7 @@ public class DecisionRest {
     @PUT
     @Path("/{id}/validation")
     @Consumes(MediaType.WILDCARD)
+    @Autorise({Role.REGULATEUR})                               // <-- SECURITE : seul un medecin regulateur valide
     public Response valider(@PathParam("id") Long id) {
         DecisionOrientation decision = dao.findById(id);
         if (decision == null) {

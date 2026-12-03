@@ -8,7 +8,9 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import tn.fss.pulsar.plateforme.dao.AmbulanceDAO;
 import tn.fss.pulsar.plateforme.model.Ambulance;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- SECURITE
 import tn.fss.pulsar.plateforme.model.StatutAmbulance;
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- SECURITE
 
 import java.net.URI;
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.List;
 @Path("/ambulances")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Autorise({Role.REGULATEUR, Role.AMBULANCIER, Role.HOPITAL, Role.ADMIN})   // <-- SECURITE : consultation pour tous
 public class AmbulanceRest {
 
     private final AmbulanceDAO dao = new AmbulanceDAO();
@@ -36,6 +39,7 @@ public class AmbulanceRest {
     }
 
     @POST
+    @Autorise({Role.ADMIN, Role.REGULATEUR})                   // <-- SECURITE : gestion de la flotte
     public Response creer(Ambulance ambulance, @Context UriInfo uriInfo) {
         String erreur = valider(ambulance);
         if (erreur != null) {
@@ -55,6 +59,7 @@ public class AmbulanceRest {
 
     @PUT
     @Path("/{id}")
+    @Autorise({Role.ADMIN, Role.REGULATEUR})                   // <-- SECURITE
     public Response modifier(@PathParam("id") Long id, Ambulance donnees) {
         Ambulance existante = dao.findById(id);
         if (existante == null) {
@@ -79,6 +84,7 @@ public class AmbulanceRest {
 
     @DELETE
     @Path("/{id}")
+    @Autorise({Role.ADMIN, Role.REGULATEUR})                   // <-- SECURITE
     public Response supprimer(@PathParam("id") Long id) {
         if (dao.findById(id) == null) {
             return ReponsesApi.introuvable("Aucune ambulance avec l'identifiant " + id + ".");

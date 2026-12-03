@@ -8,6 +8,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import tn.fss.pulsar.plateforme.dao.HopitalDAO;
 import tn.fss.pulsar.plateforme.model.Hopital;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- NOUVEAU
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- NOUVEAU
 
 import java.net.URI;
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.Set;
 @Path("/hopitaux")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@Autorise({Role.REGULATEUR, Role.AMBULANCIER, Role.HOPITAL, Role.ADMIN})   // <-- NOUVEAU : consultation pour tous
 public class HopitalRest {
 
     private static final Set<String> TYPES_VALIDES = Set.of("CHU", "HOPITAL_REGIONAL", "CLINIQUE_PRIVEE");
@@ -40,6 +43,7 @@ public class HopitalRest {
 
     // ===================== CREATE =====================
     @POST
+    @Autorise({Role.ADMIN})                                    // <-- NOUVEAU : seul l'administrateur
     public Response creer(Hopital hopital, @Context UriInfo uriInfo) {
         String erreur = valider(hopital);
         if (erreur != null) {
@@ -57,6 +61,7 @@ public class HopitalRest {
     // ===================== UPDATE =====================
     @PUT
     @Path("/{id}")
+    @Autorise({Role.ADMIN})                                    // <-- NOUVEAU : seul l'administrateur
     public Response modifier(@PathParam("id") Long id, Hopital donnees) {
         Hopital existant = dao.findById(id);
         if (existant == null) {
@@ -83,6 +88,7 @@ public class HopitalRest {
     // ===================== DELETE =====================
     @DELETE
     @Path("/{id}")
+    @Autorise({Role.ADMIN})                                    // <-- NOUVEAU : seul l'administrateur
     public Response supprimer(@PathParam("id") Long id) {
         if (dao.findById(id) == null) {
             return ReponsesApi.introuvable("Aucun hopital avec l'identifiant " + id + ".");

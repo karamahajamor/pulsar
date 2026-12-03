@@ -9,13 +9,16 @@ import jakarta.ws.rs.core.Response;
 import tn.fss.pulsar.plateforme.client.ClientHopital;
 import tn.fss.pulsar.plateforme.dao.HopitalDAO;
 import tn.fss.pulsar.plateforme.model.Hopital;
+import tn.fss.pulsar.plateforme.model.Role;                    // <-- SECURITE
 import tn.fss.pulsar.plateforme.reseau.CollecteurCapacites;
 import tn.fss.pulsar.plateforme.reseau.EtatReseau;
+import tn.fss.pulsar.plateforme.securite.Autorise;             // <-- SECURITE
 
 /**
  * État du réseau hospitalier, obtenu en interrogeant les hôpitaux en SOAP.
  */
 @Path("/reseau")
+@Autorise({Role.REGULATEUR, Role.AMBULANCIER, Role.HOPITAL, Role.ADMIN})   // <-- SECURITE
 public class ReseauRest {
 
     /** Interroge tous les hôpitaux en parallèle et renvoie la vue d'ensemble. */

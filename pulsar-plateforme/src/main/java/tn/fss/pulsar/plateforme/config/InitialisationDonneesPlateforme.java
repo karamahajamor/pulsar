@@ -4,7 +4,10 @@ import tn.fss.pulsar.plateforme.dao.AmbulanceDAO;
 import tn.fss.pulsar.plateforme.dao.HopitalDAO;
 import tn.fss.pulsar.plateforme.model.Ambulance;
 import tn.fss.pulsar.plateforme.model.Hopital;
-
+import tn.fss.pulsar.plateforme.dao.UtilisateurDAO;
+import tn.fss.pulsar.plateforme.model.Role;
+import tn.fss.pulsar.plateforme.model.Utilisateur;
+import tn.fss.pulsar.plateforme.securite.MotDePasse;
 /**
  * Annuaire initial du réseau PULSAR : les 3 établissements et la flotte d'ambulances.
  */
@@ -33,6 +36,22 @@ public final class InitialisationDonneesPlateforme {
             ambulanceDAO.save(new Ambulance("SAMU-SFX-03", 34.6700, 10.7000));
             ambulanceDAO.save(new Ambulance("PROTCIV-SFX-04", 34.7600, 10.6900));
             System.out.println("PULSAR : flotte d'ambulances initialisee (4 vehicules).");
+        }
+        UtilisateurDAO utilisateurDAO = new UtilisateurDAO();
+        if (utilisateurDAO.count() == 0) {
+            utilisateurDAO.save(new Utilisateur("regulateur", "Dr Medecin regulateur", Role.REGULATEUR, null,
+                    MotDePasse.hacher("regulateur123")));
+            utilisateurDAO.save(new Utilisateur("ambulance", "Equipe SAMU Sfax", Role.AMBULANCIER, null,
+                    MotDePasse.hacher("ambulance123")));
+            utilisateurDAO.save(new Utilisateur("hb", "Urgences CHU Habib Bourguiba", Role.HOPITAL, "CHU-HB",
+                    MotDePasse.hacher("hopital123")));
+            utilisateurDAO.save(new Utilisateur("hc", "Urgences CHU Hedi Chaker", Role.HOPITAL, "CHU-HC",
+                    MotDePasse.hacher("hopital123")));
+            utilisateurDAO.save(new Utilisateur("clinique", "Urgences Clinique Sfax Centre", Role.HOPITAL, "CLIN-SC",
+                    MotDePasse.hacher("hopital123")));
+            utilisateurDAO.save(new Utilisateur("admin", "Administrateur PULSAR", Role.ADMIN, null,
+                    MotDePasse.hacher("admin123")));
+            System.out.println("PULSAR : comptes de demonstration crees (mots de passe a changer en production).");
         }
     }
 }
