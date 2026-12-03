@@ -41,4 +41,13 @@ public final class ClientHopital {
         contexte.put("com.sun.xml.ws.request.timeout", DELAI_REPONSE_MS);
         return client;
     }
+    /**
+     * Préchauffage : construit dès le démarrage le modèle JAX-WS et JAXB du contrat,
+     * pour que la première vraie requête ne paie pas ce coût.
+     */
+    public static void prechauffer() {
+        long debut = System.currentTimeMillis();
+        SERVICE.getServiceCapaciteHopitalPort();
+        System.out.println("PULSAR : client SOAP prechauffe en " + (System.currentTimeMillis() - debut) + " ms.");
+    }
 }

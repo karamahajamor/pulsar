@@ -5,7 +5,11 @@
          version="6.0">
 
     <display-name>PULSAR - Plateforme d'urgence</display-name>
-
+    <!-- Demarrer Jersey en meme temps que Tomcat, et non a la premiere requete -->
+    <servlet>
+        <servlet-name>tn.fss.pulsar.plateforme.config.RestApplication</servlet-name>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>

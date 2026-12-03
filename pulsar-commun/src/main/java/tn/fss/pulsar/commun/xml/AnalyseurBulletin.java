@@ -138,6 +138,27 @@ public class AnalyseurBulletin {
                         + "[specialisteDeGarde = 'true' or specialisteDeGarde = '1'])",
                 Map.of("specialite", specialite));
     }
+    /** Toutes les spécialités présentes dans le bulletin. */
+    public List<String> specialites() {
+        return liste("//service/@specialite");
+    }
+
+    /** Nombre total de lits d'une spécialité. */
+    public int litsTotal(String specialite) {
+        return entier("number(//service[@specialite = $specialite]/litsTotal)",
+                Map.of("specialite", specialite));
+    }
+
+    /** Nombre de lits déjà réservés par PULSAR dans une spécialité. */
+    public int litsReserves(String specialite) {
+        return entier("number(//service[@specialite = $specialite]/litsReserves)",
+                Map.of("specialite", specialite));
+    }
+
+    /** Types d'équipements en état de marche. */
+    public List<String> equipementsOperationnels() {
+        return liste("//equipement[@operationnel = 'true' or @operationnel = '1']/@type");
+    }
 
     // ================= Équipements =================
 
