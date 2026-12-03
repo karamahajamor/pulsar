@@ -1,5 +1,8 @@
 package tn.fss.pulsar.plateforme.rest;
-
+import tn.fss.pulsar.plateforme.dao.ReservationLitDAO;
+import tn.fss.pulsar.plateforme.model.ReservationLit;
+import tn.fss.pulsar.plateforme.service.ExceptionMetier;
+import tn.fss.pulsar.plateforme.service.ServiceReservationLit;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -32,6 +35,8 @@ public class InterventionRest {
     private final AmbulanceDAO ambulanceDAO = new AmbulanceDAO();
     private final DecisionOrientationDAO decisionDAO = new DecisionOrientationDAO();
     private final ServiceOrientation serviceOrientation = new ServiceOrientation();
+    private final ServiceReservationLit serviceReservation = new ServiceReservationLit();
+    private final ReservationLitDAO reservationDAO = new ReservationLitDAO();
     // ===================== READ =====================
     @GET
     public List<Intervention> lister() {
@@ -150,6 +155,16 @@ public class InterventionRest {
         if (intervention.getStatut() == StatutIntervention.ANNULEE) {
             return ReponsesApi.conflit("Cette intervention est deja annulee.");
         }
+        // Si un lit est reserve, on le libere d'abord aupres de l'hopital
+        if (intervention.getStatut() == StatutIntervention.LIT_RESERVE) {
+            try {
+                serviceReservation.annuler(id, "Intervention annulee");
+            } catch (ExceptionMetier e) {
+                // Hopital injoignable : le lit sera libere automatiquement a l'expiration
+                System.out.println("PULSAR : " + e.getMessage());
+            }
+            intervention = interventionDAO.findAvecConstantes(id);
+        }
         intervention.setStatut(StatutIntervention.ANNULEE);
         interventionDAO.update(intervention);
 
@@ -196,6 +211,34 @@ public class InterventionRest {
             return ReponsesApi.introuvable("Aucune orientation n'a encore ete calculee pour cette intervention.");
         }
         return Response.ok(decision).build();
+    }
+    // ===================== RESERVATION DU LIT (SOAP vers l'hopital) =====================
+
+    /** Réserve un lit dans l'hôpital de la décision validée. Pas de corps de requête. */
+    @POST
+    @Path("/{id}/reservation")
+    @Consumes(MediaType.WILDCARD)
+    public Response reserver(@PathParam("id") Long id) {
+        ReservationLit reservation = serviceReservation.reserver(id);
+        return Response.status(Response.Status.CREATED).entity(reservation).build();
+    }
+
+    /** Annule la réservation active, par exemple ?motif=Patient redirige */
+    @DELETE
+    @Path("/{id}/reservation")
+    public Response annulerReservation(@PathParam("id") Long id,
+                                       @QueryParam("motif") @DefaultValue("Annulation par le regulateur") String motif) {
+        return Response.ok(serviceReservation.annuler(id, motif)).build();
+    }
+
+    /** Historique des réservations d'une intervention. */
+    @GET
+    @Path("/{id}/reservations")
+    public Response reservations(@PathParam("id") Long id) {
+        if (interventionDAO.findById(id) == null) {
+            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
+        }
+        return Response.ok(reservationDAO.findPourIntervention(id)).build();
     }
     // ===================== Validation =====================
     private String validerDemande(DemandeIntervention demande, boolean creation) {

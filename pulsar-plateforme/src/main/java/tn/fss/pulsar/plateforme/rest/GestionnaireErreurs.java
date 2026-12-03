@@ -1,5 +1,5 @@
 package tn.fss.pulsar.plateforme.rest;
-
+import tn.fss.pulsar.plateforme.service.ExceptionMetier;
 import jakarta.json.bind.JsonbException;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
@@ -16,6 +16,9 @@ public class GestionnaireErreurs implements ExceptionMapper<Throwable> {
 
     @Override
     public Response toResponse(Throwable exception) {
+        if (exception instanceof ExceptionMetier metier) {
+            return ReponsesApi.erreur(metier.getCodeHttp(), metier.getMessage());
+        }
         if (estErreurJson(exception)) {
             return ReponsesApi.requeteInvalide(
                     "Corps JSON invalide : verifier la syntaxe et les valeurs (par exemple une suspicion inconnue).");

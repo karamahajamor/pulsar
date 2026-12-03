@@ -26,4 +26,16 @@ public class ReservationLitDAO extends GenericDAO<ReservationLit> {
                 .setParameter("id", interventionId)
                 .getResultList());
     }
+    /** La réservation encore active (PRE_RESERVEE) d'une intervention, ou null. */
+    public ReservationLit findActivePourIntervention(Long interventionId) {
+        return executerEnLecture(em -> em.createQuery(
+                        "SELECT r FROM ReservationLit r WHERE r.intervention.id = :id AND r.statut = 'PRE_RESERVEE' "
+                                + "ORDER BY r.dateCreation DESC",
+                        ReservationLit.class)
+                .setParameter("id", interventionId)
+                .setMaxResults(1)
+                .getResultStream()
+                .findFirst()
+                .orElse(null));
+    }
 }

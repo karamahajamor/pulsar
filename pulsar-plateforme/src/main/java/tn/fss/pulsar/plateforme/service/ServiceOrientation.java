@@ -48,6 +48,9 @@ public class ServiceOrientation {
         decision.setClassement(JSONB.toJson(resultat.getClassement()));
         decision.setDateDecision(LocalDateTime.now());
         decision.setValideeParRegulateur(false);
+        decision.setTypeDecision(resultat.getTypeDecision());
+        decision.setSpecialiteRecommandee(resultat.getSpecialiteRecommandee());
+        decision.setDureeTrajetMinutes(resultat.getDureeTrajetMinutes());
         decisionDAO.save(decision);
 
         // 4) L'intervention passe au statut ORIENTEE

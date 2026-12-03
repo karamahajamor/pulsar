@@ -49,6 +49,16 @@ public class DecisionOrientation {
     /** Le médecin régulateur doit valider avant toute réservation */
     @Column(nullable = false)
     private boolean valideeParRegulateur;
+    /** ORIENTATION, STABILISATION ou AUCUNE_SOLUTION */
+    @Column(length = 20)
+    private String typeDecision;
+
+    @Column(length = 30)
+    private String specialiteRecommandee;
+
+    private Integer dureeTrajetMinutes;
+
+    private LocalDateTime dateValidation;
 
     public DecisionOrientation() {
     }
@@ -82,4 +92,15 @@ public class DecisionOrientation {
 
     public boolean isValideeParRegulateur() { return valideeParRegulateur; }
     public void setValideeParRegulateur(boolean valideeParRegulateur) { this.valideeParRegulateur = valideeParRegulateur; }
+    public String getTypeDecision() { return typeDecision; }
+    public void setTypeDecision(String typeDecision) { this.typeDecision = typeDecision; }
+
+    public String getSpecialiteRecommandee() { return specialiteRecommandee; }
+    public void setSpecialiteRecommandee(String specialiteRecommandee) { this.specialiteRecommandee = specialiteRecommandee; }
+
+    public Integer getDureeTrajetMinutes() { return dureeTrajetMinutes; }
+    public void setDureeTrajetMinutes(Integer dureeTrajetMinutes) { this.dureeTrajetMinutes = dureeTrajetMinutes; }
+
+    public LocalDateTime getDateValidation() { return dateValidation; }
+    public void setDateValidation(LocalDateTime dateValidation) { this.dateValidation = dateValidation; }
 }

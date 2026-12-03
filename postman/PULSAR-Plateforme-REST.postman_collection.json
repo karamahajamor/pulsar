@@ -498,6 +498,19 @@
         },
         {
           "name": "O2 - Orienter l'intervention",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"decisionId\", pm.response.json().decisionId);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -659,6 +672,93 @@
       ]
     },
     {
+      "name": "Reservation",
+      "item": [
+        {
+          "name": "P1 - Reserver sans validation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/reservation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "reservation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P2 - Valider la decision",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/decisions/{{decisionId}}/validation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "decisions",
+                "{{decisionId}}",
+                "validation"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P5 - Annuler la reservation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/reservation?motif=Patient redirige",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "reservation"
+              ],
+              "query": [
+                {
+                  "key": "motif",
+                  "value": "Patient redirige"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "P8 - Historique des reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "reservations"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Statut de la plateforme",
       "request": {
         "method": "GET",
@@ -687,6 +787,10 @@
     },
     {
       "key": "interventionAccouchementId",
+      "value": ""
+    },
+    {
+      "key": "decisionId",
       "value": ""
     }
   ]
