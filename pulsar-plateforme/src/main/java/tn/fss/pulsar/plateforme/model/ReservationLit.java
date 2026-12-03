@@ -42,6 +42,7 @@ public class ReservationLit {
     private LocalDateTime dateCreation;
 
     private LocalDateTime dateExpiration;
+    private LocalDateTime dateArrivee;
 
     public ReservationLit() {
     }
@@ -72,4 +73,6 @@ public class ReservationLit {
 
     public LocalDateTime getDateExpiration() { return dateExpiration; }
     public void setDateExpiration(LocalDateTime dateExpiration) { this.dateExpiration = dateExpiration; }
+    public LocalDateTime getDateArrivee() { return dateArrivee; }
+    public void setDateArrivee(LocalDateTime dateArrivee) { this.dateArrivee = dateArrivee; }
 }

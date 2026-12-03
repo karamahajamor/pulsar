@@ -13,6 +13,7 @@
         <class>tn.fss.pulsar.plateforme.model.ConstantesVitales</class>
         <class>tn.fss.pulsar.plateforme.model.DecisionOrientation</class>
         <class>tn.fss.pulsar.plateforme.model.ReservationLit</class>
+        <class>tn.fss.pulsar.plateforme.model.MesureTrajet</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

@@ -40,9 +40,16 @@ public final class EstimateurTrajet {
         return 45.0;      // journee normale
     }
 
-    /** Durée estimée du trajet, arrondie à la minute supérieure. */
-    public static int dureeTrajetMinutes(double distanceKm, LocalTime heure) {
+    /** Durée théorique du modèle de base, sans correction apprise. */
+    public static int dureeTrajetTheoriqueMinutes(double distanceKm, LocalTime heure) {
         double minutesRoute = distanceKm * FACTEUR_ROUTE / vitesseMoyenneKmh(heure) * 60.0;
+        return (int) Math.ceil(minutesRoute + MINUTES_ARRIVEE);
+    }
+
+    /** Durée estimée, corrigée par le facteur appris pour cette tranche horaire. */
+    public static int dureeTrajetMinutes(double distanceKm, LocalTime heure) {
+        double facteur = ApprentissageTrafic.facteur(ApprentissageTrafic.tranche(heure));
+        double minutesRoute = distanceKm * FACTEUR_ROUTE / vitesseMoyenneKmh(heure) * 60.0 * facteur;
         return (int) Math.ceil(minutesRoute + MINUTES_ARRIVEE);
     }
 }

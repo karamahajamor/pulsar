@@ -14,7 +14,17 @@ import tn.fss.pulsar.plateforme.model.Hopital;
 import tn.fss.pulsar.plateforme.model.Intervention;
 import tn.fss.pulsar.plateforme.model.ReservationLit;
 import tn.fss.pulsar.plateforme.model.StatutIntervention;
+import tn.fss.pulsar.plateforme.dao.AmbulanceDAO;
+import tn.fss.pulsar.plateforme.dao.MesureTrajetDAO;
+import tn.fss.pulsar.plateforme.model.Ambulance;
+import tn.fss.pulsar.plateforme.model.MesureTrajet;
+import tn.fss.pulsar.plateforme.model.StatutAmbulance;
+import tn.fss.pulsar.plateforme.moteur.ApprentissageTrafic;
+import tn.fss.pulsar.plateforme.moteur.EstimateurTrajet;
 
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.List;
 import java.time.LocalDateTime;
 
 /**
@@ -26,7 +36,8 @@ public class ServiceReservationLit {
     private final InterventionDAO interventionDAO = new InterventionDAO();
     private final DecisionOrientationDAO decisionDAO = new DecisionOrientationDAO();
     private final ReservationLitDAO reservationDAO = new ReservationLitDAO();
-
+    private final AmbulanceDAO ambulanceDAO = new AmbulanceDAO();
+    private final MesureTrajetDAO mesureDAO = new MesureTrajetDAO();
     // =====================================================================
     // RESERVER
     // =====================================================================
@@ -131,6 +142,128 @@ public class ServiceReservationLit {
             interventionDAO.update(intervention);
         }
         return reservation;
+    }
+    // =====================================================================
+    // ARRIVEE DU PATIENT
+    // =====================================================================
+
+    /**
+     * Confirme l'arrivée auprès de l'hôpital (SOAP), libère l'ambulance
+     * et enregistre la durée réelle du trajet pour l'apprentissage.
+     * @param dureeReelleMinutes durée réelle indiquée (démonstration) ; si null, calculée automatiquement
+     */
+    public ReservationLit confirmerArrivee(Long interventionId, Integer dureeReelleMinutes) {
+        Intervention intervention = chargerIntervention(interventionId);
+        if (intervention.getStatut() != StatutIntervention.LIT_RESERVE) {
+            throw new ExceptionMetier(409, "Aucun lit reserve : l'intervention est au statut "
+                    + intervention.getStatut() + ".");
+        }
+        ReservationLit reservation = reservationDAO.findActivePourIntervention(interventionId);
+        if (reservation == null) {
+            throw new ExceptionMetier(404, "Aucune reservation active pour cette intervention.");
+        }
+        Hopital hopital = reservation.getHopital();
+
+        ResultatReservation reponse;
+        try {
+            reponse = ClientHopital.pour(hopital.getUrlService()).confirmerArrivee(reservation.getNumeroReservation());
+        } catch (DemandeInvalideException_Exception e) {
+            throw new ExceptionMetier(400, "Confirmation refusee : " + e.getMessage());
+        } catch (WebServiceException e) {
+            throw new ExceptionMetier(503, hopital.getNom() + " est injoignable : confirmer l'arrivee sur place.");
+        }
+
+        if (reponse.getStatut() != null) {
+            reservation.setStatut(reponse.getStatut());
+        }
+        if (!reponse.isSucces()) {
+            reservationDAO.update(reservation);
+            // Reservation expiree pendant le trajet : le lit est perdu, il faut reorienter
+            if ("EXPIREE".equals(reponse.getStatut())) {
+                intervention.setStatut(StatutIntervention.ORIENTEE);
+                interventionDAO.update(intervention);
+            }
+            throw new ExceptionMetier(409, "Confirmation impossible : " + reponse.getMessage());
+        }
+
+        LocalDateTime maintenant = LocalDateTime.now();
+        reservation.setDateArrivee(maintenant);
+        reservationDAO.update(reservation);
+
+        // Apprentissage : duree reelle du trajet
+        int dureeReelle = dureeReelleMinutes != null
+                ? dureeReelleMinutes
+                : (int) Math.max(1, Duration.between(reservation.getDateCreation(), maintenant).toMinutes());
+        enregistrerMesure(intervention, reservation, dureeReelle);
+
+        intervention.setStatut(StatutIntervention.PATIENT_ARRIVE);
+        interventionDAO.update(intervention);
+
+        // L'ambulance est libre, et se trouve maintenant a l'hopital
+        Ambulance ambulance = intervention.getAmbulance();
+        ambulance.setStatut(StatutAmbulance.DISPONIBLE);
+        ambulance.setLatitude(hopital.getLatitude());
+        ambulance.setLongitude(hopital.getLongitude());
+        ambulanceDAO.update(ambulance);
+
+        return reservation;
+    }
+
+    private void enregistrerMesure(Intervention intervention, ReservationLit reservation, int dureeReelle) {
+        Hopital hopital = reservation.getHopital();
+        LocalTime heureDepart = reservation.getDateCreation().toLocalTime();
+        double distance = EstimateurTrajet.distanceKm(intervention.getLatitudePatient(),
+                intervention.getLongitudePatient(), hopital.getLatitude(), hopital.getLongitude());
+        int dureeTheorique = EstimateurTrajet.dureeTrajetTheoriqueMinutes(distance, heureDepart);
+        String tranche = ApprentissageTrafic.tranche(heureDepart);
+
+        MesureTrajet mesure = new MesureTrajet();
+        mesure.setTrancheHoraire(tranche);
+        mesure.setCodeHopital(hopital.getCode());
+        mesure.setCodeIntervention(intervention.getCodeIntervention());
+        mesure.setDistanceKm(Math.round(distance * 10.0) / 10.0);
+        mesure.setDureeTheoriqueMinutes(dureeTheorique);
+        mesure.setDureeReelleMinutes(dureeReelle);
+        mesure.setRatio((double) dureeReelle / dureeTheorique);
+        mesure.setDateMesure(LocalDateTime.now());
+        mesureDAO.save(mesure);
+
+        // Mise a jour immediate du facteur appris
+        ApprentissageTrafic.recalculer(tranche);
+    }
+
+    // =====================================================================
+    // SYNCHRONISATION avec les hopitaux
+    // =====================================================================
+
+    /**
+     * Met à jour les réservations PRE_RESERVEE en consultant l'hôpital (SOAP).
+     * Si un lit a été perdu (expiration), l'intervention redevient ORIENTEE.
+     */
+    public List<ReservationLit> synchroniser(Long interventionId) {
+        Intervention intervention = chargerIntervention(interventionId);
+        for (ReservationLit reservation : reservationDAO.findPourIntervention(interventionId)) {
+            if (!"PRE_RESERVEE".equals(reservation.getStatut())) {
+                continue;
+            }
+            try {
+                ResultatReservation reponse = ClientHopital.pour(reservation.getHopital().getUrlService())
+                        .consulterReservation(reservation.getNumeroReservation());
+                if (reponse.isSucces() && reponse.getStatut() != null
+                        && !reponse.getStatut().equals(reservation.getStatut())) {
+                    reservation.setStatut(reponse.getStatut());
+                    reservationDAO.update(reservation);
+                    if (("EXPIREE".equals(reponse.getStatut()) || "ANNULEE".equals(reponse.getStatut()))
+                            && intervention.getStatut() == StatutIntervention.LIT_RESERVE) {
+                        intervention.setStatut(StatutIntervention.ORIENTEE);
+                        interventionDAO.update(intervention);
+                    }
+                }
+            } catch (DemandeInvalideException_Exception | WebServiceException e) {
+                // Hopital injoignable : on garde la derniere information connue
+            }
+        }
+        return reservationDAO.findPourIntervention(interventionId);
     }
 
     private Intervention chargerIntervention(Long interventionId) {

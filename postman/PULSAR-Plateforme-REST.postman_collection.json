@@ -759,6 +759,54 @@
       ]
     },
     {
+      "name": "Arrivee",
+      "item": [
+        {
+          "name": "T1 - Etat de l'apprentissage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/apprentissage/trafic",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "apprentissage",
+                "trafic"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T2 - Arrivee du patient",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/interventions/{{interventionId}}/arrivee?dureeReelleMinutes=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "interventions",
+                "{{interventionId}}",
+                "arrivee"
+              ],
+              "query": [
+                {
+                  "key": "dureeReelleMinutes",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Statut de la plateforme",
       "request": {
         "method": "GET",

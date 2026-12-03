@@ -230,16 +230,27 @@ public class InterventionRest {
                                        @QueryParam("motif") @DefaultValue("Annulation par le regulateur") String motif) {
         return Response.ok(serviceReservation.annuler(id, motif)).build();
     }
-
-    /** Historique des réservations d'une intervention. */
+    /**
+     * Arrivée du patient à l'hôpital. Pas de corps de requête.
+     * Paramètre facultatif ?dureeReelleMinutes=18 pour simuler la durée réelle du trajet.
+     */
+    @POST
+    @Path("/{id}/arrivee")
+    @Consumes(MediaType.WILDCARD)
+    public Response confirmerArrivee(@PathParam("id") Long id,
+                                     @QueryParam("dureeReelleMinutes") Integer dureeReelleMinutes) {
+        if (dureeReelleMinutes != null && (dureeReelleMinutes < 1 || dureeReelleMinutes > 240)) {
+            return ReponsesApi.requeteInvalide("dureeReelleMinutes doit etre compris entre 1 et 240.");
+        }
+        return Response.ok(serviceReservation.confirmerArrivee(id, dureeReelleMinutes)).build();
+    }
+    /** Historique des réservations, synchronisé avec les hôpitaux. */
     @GET
     @Path("/{id}/reservations")
     public Response reservations(@PathParam("id") Long id) {
-        if (interventionDAO.findById(id) == null) {
-            return ReponsesApi.introuvable("Aucune intervention avec l'identifiant " + id + ".");
-        }
-        return Response.ok(reservationDAO.findPourIntervention(id)).build();
+        return Response.ok(serviceReservation.synchroniser(id)).build();
     }
+
     // ===================== Validation =====================
     private String validerDemande(DemandeIntervention demande, boolean creation) {
         if (demande == null) {

@@ -6,6 +6,7 @@ import jakarta.servlet.annotation.WebListener;
 import tn.fss.pulsar.plateforme.dao.GestionnaireJpa;
 import tn.fss.pulsar.plateforme.reseau.CollecteurCapacites;
 import tn.fss.pulsar.plateforme.client.ClientHopital;
+import tn.fss.pulsar.plateforme.moteur.ApprentissageTrafic;
 /**
  * Appelé par Tomcat au démarrage et à l'arrêt de l'application :
  * ouvre et ferme proprement la connexion JPA.
@@ -18,7 +19,12 @@ public class DemarragePlateforme implements ServletContextListener {
         System.out.println("PULSAR : demarrage de la plateforme...");
         GestionnaireJpa.initialiser();
         InitialisationDonneesPlateforme.initialiserSiVide();
-
+        try {
+            ApprentissageTrafic.charger();
+        } catch (RuntimeException e) {
+            // L'apprentissage est un bonus : on demarre quand meme avec les estimations theoriques
+            System.err.println("PULSAR : apprentissage non charge (" + e.getMessage() + ")");
+        }
         // Prechauffage du client SOAP en arriere-plan, sans ralentir le demarrage
         Thread prechauffage = new Thread(() -> {
             long debut = System.currentTimeMillis();
