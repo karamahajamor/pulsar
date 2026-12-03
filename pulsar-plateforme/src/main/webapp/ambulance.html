@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PULSAR - Ambulance</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <link rel="stylesheet" href="css/pulsar.css">
+</head>
+<body>
+<header class="bandeau">
+    <a class="logo" href="index.html"><span class="pouls"></span>PULSAR</a>
+    <nav>
+        <a href="ambulance.html" class="actif">Ambulance</a>
+        <a href="regulateur.html">Régulation</a>
+        <a href="hopital.html">Hôpital</a>
+    </nav>
+</header>
+
+<main>
+    <h1>Écran ambulance</h1>
+    <p class="sous-titre">Saisie rapide du patient : la plateforme interroge le réseau et recommande l'établissement le plus adapté.</p>
+
+    <section class="ambulance">
+        <!-- ========== Formulaire ========== -->
+        <form id="formulaire" class="carte formulaire" novalidate>
+            <p class="aide">Scénarios de démonstration :</p>
+            <div class="scenarios">
+                <button type="button" class="bouton secondaire" data-scenario="avc">AVC grave</button>
+                <button type="button" class="bouton secondaire" data-scenario="infarctus">Infarctus</button>
+                <button type="button" class="bouton secondaire" data-scenario="accouchement">Accouchement</button>
+                <button type="button" class="bouton secondaire" data-scenario="enfant">Enfant fiévreux</button>
+                <button type="button" class="bouton secondaire" data-scenario="trauma">Polytraumatisé</button>
+            </div>
+
+            <h2>1. Véhicule et patient</h2>
+            <div class="ligne-champs">
+                <label>Ambulance
+                    <select id="ambulance"></select>
+                </label>
+                <label>Âge
+                    <input type="number" id="age" min="0" max="120" value="67">
+                </label>
+                <fieldset class="choix-sexe">
+                    <legend>Sexe</legend>
+                    <label><input type="radio" name="sexe" value="M" checked> Homme</label>
+                    <label><input type="radio" name="sexe" value="F"> Femme</label>
+                </fieldset>
+            </div>
+
+            <h2>2. Suspicion</h2>
+            <div class="tuiles" id="tuiles-suspicion"></div>
+
+            <h2>3. Position du patient</h2>
+            <p class="aide">Cliquez sur la carte ou faites glisser le marqueur.</p>
+            <div id="carte-patient"></div>
+            <div class="ligne-champs">
+                <label>Latitude <input type="number" id="latitude" step="0.0001" value="34.7500"></label>
+                <label>Longitude <input type="number" id="longitude" step="0.0001" value="10.7200"></label>
+            </div>
+
+            <h2>4. Constantes vitales</h2>
+            <div class="ligne-champs">
+                <label>Fréquence respiratoire (/min) <input type="number" id="fr" value="22"></label>
+                <label>Saturation O₂ (%) <input type="number" id="spo2" value="94"></label>
+                <label>Pression systolique (mmHg) <input type="number" id="pas" value="175"></label>
+                <label>Pouls (/min) <input type="number" id="fc" value="98"></label>
+                <label>Température (°C) <input type="number" id="temperature" step="0.1" value="37.2"></label>
+                <label>Glasgow (facultatif) <input type="number" id="glasgow" min="3" max="15" placeholder="3 à 15"></label>
+            </div>
+            <div class="ligne-champs">
+                <label>Conscience
+                    <select id="conscience">
+                        <option value="ALERTE">Alerte</option>
+                        <option value="CONFUSION" selected>Confusion</option>
+                        <option value="REPONSE_VOIX">Réponse à la voix</option>
+                        <option value="REPONSE_DOULEUR">Réponse à la douleur</option>
+                        <option value="AUCUNE_REPONSE">Aucune réponse</option>
+                    </select>
+                </label>
+                <label class="case"><input type="checkbox" id="o2"> Oxygène d'appoint</label>
+            </div>
+
+            <button class="bouton grand" type="submit" id="bouton-orienter">Demander l'orientation</button>
+        </form>
+
+        <!-- ========== Résultat et suivi ========== -->
+        <section class="resultat">
+            <div id="zone-decision">
+                <div class="carte vide">
+                    Remplissez le formulaire puis cliquez sur « Demander l'orientation » :
+                    le moteur évaluera la gravité du patient et tous les établissements du réseau.
+                </div>
+            </div>
+            <div id="zone-suivi"></div>
+        </section>
+    </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/pulsar.js"></script>
+<script src="js/ambulance.js"></script>
+</body>
+</html>

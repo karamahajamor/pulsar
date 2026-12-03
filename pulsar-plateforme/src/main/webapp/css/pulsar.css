@@ -287,3 +287,153 @@ h3 { font-size: 16px; margin: 0; }
     .bandeau { flex-direction: column; gap: 8px; }
     .bandeau nav a { margin: 0 10px; }
 }
+/* ==================== Écran ambulance ==================== */
+.ambulance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.formulaire h2 { margin: 22px 0 10px; }
+.formulaire h2:first-of-type { margin-top: 0; }
+
+.formulaire label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--gris);
+}
+
+.formulaire input,
+.formulaire select {
+    padding: 9px 10px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--texte);
+    background: #fff;
+}
+
+.formulaire input:focus,
+.formulaire select:focus {
+    outline: 2px solid var(--bleu);
+    outline-offset: 1px;
+}
+
+.ligne-champs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.choix-sexe {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+.choix-sexe legend { font-size: 14px; color: var(--gris); margin-bottom: 4px; }
+.choix-sexe label { flex-direction: row; align-items: center; color: var(--texte); }
+
+.case {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px !important;
+    color: var(--texte) !important;
+}
+
+.tuiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+}
+
+.tuile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px;
+    border: 2px solid var(--bord);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+.tuile .icone { font-size: 24px; }
+.tuile:hover { border-color: var(--bleu); }
+.tuile.choisie { border-color: var(--rouge); background: var(--rouge-clair); font-weight: 600; }
+
+.scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.scenarios .bouton { padding: 6px 12px; font-size: 13px; }
+
+#carte-patient { height: 240px; border-radius: 8px; margin-bottom: 10px; }
+
+.aide { color: var(--gris); font-size: 13px; margin: 0 0 8px; }
+
+.bouton.grand {
+    width: 100%;
+    justify-content: center;
+    margin-top: 18px;
+    padding: 14px;
+    font-size: 17px;
+    background: var(--rouge);
+}
+
+/* Résultat de l'orientation */
+.resultat {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 80px;
+}
+
+.vide { text-align: center; color: var(--gris); padding: 50px 20px; }
+
+.decision { border-left: 6px solid var(--vert); }
+.decision.stabilisation { border-left-color: var(--orange); }
+.decision.aucune { border-left-color: var(--rouge); }
+
+.entete-decision { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.destination { font-size: 24px; font-weight: 700; margin: 2px 0 8px; }
+
+.chiffres { display: flex; flex-wrap: wrap; gap: 16px; color: var(--gris); font-size: 14px; }
+.chiffres strong { color: var(--texte); }
+
+.justification {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--fond);
+    font-size: 14px;
+}
+
+.classement { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.classement li {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--fond);
+    font-size: 14px;
+}
+.classement li.ecarte { color: var(--gris); }
+
+details summary { margin-top: 12px; color: var(--bleu); font-size: 14px; cursor: pointer; }
+details ul { font-size: 14px; color: var(--gris); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 14px; }
+.actions label { display: flex; flex-direction: column; font-size: 13px; color: var(--gris); }
+.actions input { width: 120px; padding: 8px; border: 1px solid var(--bord); border-radius: 8px; font: inherit; }
+
+@media (max-width: 900px) {
+    .ambulance { grid-template-columns: 1fr; }
+    .resultat { position: static; }
+}
