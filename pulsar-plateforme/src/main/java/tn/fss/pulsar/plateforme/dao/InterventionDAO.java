@@ -1,7 +1,7 @@
 package tn.fss.pulsar.plateforme.dao;
 
 import tn.fss.pulsar.plateforme.model.Intervention;
-
+import tn.fss.pulsar.plateforme.model.StatutIntervention;
 import java.util.List;
 
 public class InterventionDAO extends GenericDAO<Intervention> {
@@ -38,5 +38,15 @@ public class InterventionDAO extends GenericDAO<Intervention> {
                 .getResultStream()
                 .findFirst()
                 .orElse(null));
+    }
+    /** Interventions en cours (créées, orientées ou avec un lit réservé), les plus récentes d'abord. */
+    public List<Intervention> findEnCours() {
+        return executerEnLecture(em -> em.createQuery(
+                        "SELECT DISTINCT i FROM Intervention i LEFT JOIN FETCH i.constantes "
+                                + "WHERE i.statut IN :statuts ORDER BY i.dateCreation DESC",
+                        Intervention.class)
+                .setParameter("statuts", List.of(StatutIntervention.CREEE,
+                        StatutIntervention.ORIENTEE, StatutIntervention.LIT_RESERVE))
+                .getResultList());
     }
 }

@@ -38,4 +38,13 @@ public class ReservationLitDAO extends GenericDAO<ReservationLit> {
                 .findFirst()
                 .orElse(null));
     }
+    /** Réservations encore actives (PRE_RESERVEE) dans un hôpital, par ordre d'arrivée. */
+    public List<ReservationLit> findActivesPourHopital(String codeHopital) {
+        return executerEnLecture(em -> em.createQuery(
+                        "SELECT r FROM ReservationLit r WHERE r.hopital.code = :code AND r.statut = 'PRE_RESERVEE' "
+                                + "ORDER BY r.dateCreation",
+                        ReservationLit.class)
+                .setParameter("code", codeHopital)
+                .getResultList());
+    }
 }

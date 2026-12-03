@@ -15,18 +15,19 @@ const coucheAmbulances = L.layerGroup().addTo(carte);
 
 let secondesRestantes = INTERVALLE_SECONDES;
 
-// ---------- Actualisation ----------
 async function actualiser() {
     secondesRestantes = INTERVALLE_SECONDES;
     try {
-        // Les deux appels REST partent en même temps
-        const [reseau, ambulances] = await Promise.all([
+        // Les trois appels REST partent en même temps
+        const [reseau, ambulances, interventions] = await Promise.all([
             appelApi("/reseau/capacites"),
-            appelApi("/ambulances")
+            appelApi("/ambulances"),
+            appelApi("/regulation/interventions")
         ]);
         afficherIndicateurs(reseau, ambulances);
         afficherHopitaux(reseau.hopitaux);
         afficherAmbulances(ambulances);
+        afficherInterventions(interventions);
     } catch (erreur) {
         notifier("Actualisation impossible : " + erreur.message, "erreur");
     }
@@ -139,7 +140,135 @@ function afficherAmbulances(ambulances) {
             .addTo(coucheAmbulances);
     });
 }
+// ---------- Interventions en cours et actions du régulateur ----------
+const ETATS_INTERVENTION = {
+    CREEE: ["gris", "Créée"],
+    ORIENTEE: ["orange", "À valider"],
+    LIT_RESERVE: ["vert", "Lit réservé"]
+};
 
+function afficherInterventions(interventions) {
+    const zone = document.getElementById("liste-interventions");
+    if (!interventions.length) {
+        zone.innerHTML = '<p class="liste-vide">Aucune intervention en cours.</p>';
+        return;
+    }
+    zone.innerHTML = interventions.map(carteIntervention).join("");
+}
+
+function carteIntervention(i) {
+    const [couleur, texte] = ETATS_INTERVENTION[i.statut] || ["gris", i.statut];
+    const d = i.decision;
+    const r = i.reservation;
+
+    let recommandation = "";
+    if (r) {
+        recommandation = '<div class="recommandation lit">'
+            + '<div class="hopital-recommande">' + echapper(r.hopital) + '</div>'
+            + 'Lit <strong>' + echapper(r.numeroLit) + '</strong> (' + echapper(libelle(r.specialite)) + ')'
+            + ' · réservé jusqu\'à ' + echapper(formatHeure(r.dateExpiration))
+            + '</div>';
+    } else if (d) {
+        recommandation = '<div class="recommandation">'
+            + '<div class="hopital-recommande">' + echapper(d.hopital || "Aucun établissement") + '</div>'
+            + (d.specialite ? echapper(libelle(d.specialite)) + ' · ' : "")
+            + (d.dureeTrajetMinutes !== null ? echapper(d.dureeTrajetMinutes) + ' min · ' : "")
+            + (d.scoreHopital !== null ? 'score ' + echapper(d.scoreHopital) + '/100' : echapper(libelle(d.typeDecision)))
+            + (d.validee ? ' · <strong>validée</strong>' : '')
+            + '</div>'
+            + '<details><summary>Justification du moteur</summary><p class="justification">'
+            + echapper(d.justification) + '</p></details>';
+    } else {
+        recommandation = '<div class="recommandation">Pas encore d\'orientation calculée.</div>';
+    }
+
+    // Boutons selon l'état de l'intervention
+    let actions = "";
+    if (i.statut === "ORIENTEE" && d && d.hopital && !d.validee) {
+        actions += bouton("valider-reserver", i, "Valider et réserver", "succes")
+            + bouton("valider", i, "Valider", "secondaire");
+    }
+    if (i.statut === "ORIENTEE" && d && d.validee) {
+        actions += bouton("reserver", i, "Réserver le lit", "succes");
+    }
+    if (i.statut === "CREEE" || i.statut === "ORIENTEE") {
+        actions += bouton("reorienter", i, "Réorienter", "secondaire");
+    }
+    if (i.statut === "LIT_RESERVE") {
+        actions += bouton("annuler-reservation", i, "Annuler la réservation", "secondaire");
+    }
+    actions += bouton("annuler", i, "Annuler l'intervention", "danger");
+
+    const gravite = d
+        ? '<span class="pastille ' + classeGravite(d.niveauGravite) + '">NEWS2 ' + echapper(d.scoreNews2)
+        + ' · ' + echapper(d.niveauGravite) + '</span>'
+        : "";
+
+    return '<article class="carte intervention">'
+        + '<div class="entete"><h3>' + echapper(libelle(i.suspicion)) + '</h3>'
+        + '<span class="pastille ' + couleur + '">' + echapper(texte) + '</span></div>'
+        + '<p class="patient"><strong>' + echapper(i.agePatient) + ' ans</strong> · ' + echapper(i.sexe || "")
+        + ' · ' + echapper(i.ambulance) + ' · ' + echapper(i.codeIntervention) + '</p>'
+        + gravite
+        + recommandation
+        + '<div class="actions">' + actions + '</div>'
+        + '</article>';
+}
+
+function bouton(action, intervention, texte, style) {
+    const decisionId = intervention.decision ? intervention.decision.id : "";
+    return '<button class="bouton ' + style + '" data-action="' + action + '" data-id="' + intervention.id
+        + '" data-decision="' + decisionId + '">' + echapper(texte) + '</button>';
+}
+
+// Un seul écouteur pour tous les boutons (même ceux redessinés à chaque actualisation)
+document.getElementById("liste-interventions").addEventListener("click", async evenement => {
+    const cible = evenement.target.closest("button[data-action]");
+    if (!cible) {
+        return;
+    }
+    const id = cible.dataset.id;
+    const decisionId = cible.dataset.decision;
+    cible.disabled = true;
+    try {
+        switch (cible.dataset.action) {
+            case "valider":
+                await appelApi("/decisions/" + decisionId + "/validation", { method: "PUT" });
+                notifier("Décision validée", "succes");
+                break;
+            case "valider-reserver":
+                await appelApi("/decisions/" + decisionId + "/validation", { method: "PUT" });
+                const reservation = await appelApi("/interventions/" + id + "/reservation", { method: "POST" });
+                notifier("Lit " + reservation.numeroLit + " réservé à " + reservation.hopital.nom, "succes");
+                break;
+            case "reserver":
+                const resa = await appelApi("/interventions/" + id + "/reservation", { method: "POST" });
+                notifier("Lit " + resa.numeroLit + " réservé à " + resa.hopital.nom, "succes");
+                break;
+            case "reorienter":
+                const resultat = await appelApi("/interventions/" + id + "/orientation", { method: "POST" });
+                notifier("Nouvelle orientation : " + (resultat.nomHopitalRecommande || "aucun établissement"), "succes");
+                break;
+            case "annuler-reservation":
+                await appelApi("/interventions/" + id + "/reservation?motif="
+                    + encodeURIComponent("Annulation par le regulateur"), { method: "DELETE" });
+                notifier("Réservation annulée, lit libéré", "succes");
+                break;
+            case "annuler":
+                if (!confirm("Annuler cette intervention ?")) {
+                    cible.disabled = false;
+                    return;
+                }
+                await appelApi("/interventions/" + id, { method: "DELETE" });
+                notifier("Intervention annulée", "succes");
+                break;
+        }
+        actualiser();
+    } catch (erreur) {
+        notifier(erreur.message, "erreur");
+        cible.disabled = false;
+    }
+});
 // ---------- Compte à rebours et démarrage ----------
 setInterval(() => {
     secondesRestantes--;

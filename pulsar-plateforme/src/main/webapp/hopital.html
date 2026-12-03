@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PULSAR - Hôpital</title>
+    <link rel="stylesheet" href="css/pulsar.css">
+</head>
+<body>
+<header class="bandeau">
+    <a class="logo" href="index.html"><span class="pouls"></span>PULSAR</a>
+    <nav>
+        <a href="ambulance.html">Ambulance</a>
+        <a href="regulateur.html">Régulation</a>
+        <a href="hopital.html" class="actif">Hôpital</a>
+    </nav>
+</header>
+
+<main>
+    <h1>Accueil des urgences</h1>
+    <p class="sous-titre">Patients en route vers l'établissement, pour préparer l'équipe avant leur arrivée.</p>
+
+    <div class="selection-hopital">
+        <label for="hopital"><strong>Établissement :</strong></label>
+        <select id="hopital"></select>
+        <span class="pastille bleu" id="nombre-attendus">…</span>
+        <span class="aide" style="margin:0">Actualisation toutes les 10 secondes</span>
+    </div>
+
+    <section id="liste-arrivees" style="display:flex; flex-direction:column; gap:14px;"></section>
+</main>
+
+<script src="js/pulsar.js"></script>
+<script src="js/hopital.js"></script>
+</body>
+</html>
