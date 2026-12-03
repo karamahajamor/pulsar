@@ -1,5 +1,5 @@
 /* ==================== PULSAR : écran d'accueil des urgences ==================== */
-
+const session = exigerConnexion(["HOPITAL", "REGULATEUR", "ADMIN"]);
 const CLE_HOPITAL = "pulsar.hopitalChoisi";
 const INTERVALLE_MS = 10000;
 let arrivees = [];
@@ -13,6 +13,14 @@ async function chargerHopitaux() {
         .filter(h => h.actif)
         .map(h => '<option value="' + echapper(h.code) + '">' + echapper(h.nom) + '</option>')
         .join("");
+
+    // Un compte hôpital ne voit que son établissement : la liste est verrouillée
+    if (session.role === "HOPITAL") {
+        $("hopital").value = session.codeHopital;
+        $("hopital").disabled = true;
+        return;
+    }
+
     let memorise = null;
     try { memorise = localStorage.getItem(CLE_HOPITAL); } catch (e) { /* stockage indisponible */ }
     if (memorise && hopitaux.some(h => h.code === memorise)) {

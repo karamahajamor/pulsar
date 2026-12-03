@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PULSAR - Connexion</title>
+    <link rel="stylesheet" href="css/pulsar.css">
+</head>
+<body>
+<header class="bandeau">
+    <a class="logo" href="index.html"><span class="pouls"></span>PULSAR</a>
+</header>
+
+<main class="page-connexion">
+    <form id="formulaire-connexion" class="carte connexion">
+        <h1>Connexion</h1>
+        <p class="sous-titre" style="margin:0">Accès réservé aux acteurs de l'urgence de la région de Sfax.</p>
+
+        <label>Identifiant
+            <input id="identifiant" autocomplete="username" required>
+        </label>
+        <label>Mot de passe
+            <input id="mot-de-passe" type="password" autocomplete="current-password" required>
+        </label>
+
+        <p class="message-erreur" id="message-erreur"></p>
+        <button class="bouton grand" type="submit" id="bouton-connexion">Se connecter</button>
+
+        <div class="comptes-demo">
+            <p class="aide">Comptes de démonstration (à supprimer en production) :</p>
+            <div class="liste">
+                <button type="button" class="bouton secondaire" data-identifiant="ambulance" data-mdp="ambulance123">Ambulancier</button>
+                <button type="button" class="bouton secondaire" data-identifiant="regulateur" data-mdp="regulateur123">Régulateur</button>
+                <button type="button" class="bouton secondaire" data-identifiant="hb" data-mdp="hopital123">CHU Habib Bourguiba</button>
+                <button type="button" class="bouton secondaire" data-identifiant="hc" data-mdp="hopital123">CHU Hédi Chaker</button>
+                <button type="button" class="bouton secondaire" data-identifiant="clinique" data-mdp="hopital123">Clinique</button>
+                <button type="button" class="bouton secondaire" data-identifiant="admin" data-mdp="admin123">Administrateur</button>
+            </div>
+        </div>
+    </form>
+</main>
+
+<script src="js/pulsar.js"></script>
+<script>
+    /** Pages vers lesquelles chaque rôle peut être redirigé après la connexion (liste fermée). */
+    const PAGES_AUTORISEES = {
+        AMBULANCIER: ["ambulance.html", "index.html"],
+        REGULATEUR: ["regulateur.html", "ambulance.html", "hopital.html", "index.html"],
+        HOPITAL: ["hopital.html", "index.html"],
+        ADMIN: ["regulateur.html", "ambulance.html", "hopital.html", "index.html"]
+    };
+
+    const retour = new URLSearchParams(window.location.search).get("retour");
+
+    // Comptes de démonstration : remplissent le formulaire en un clic
+    document.querySelectorAll("[data-identifiant]").forEach(bouton =>
+        bouton.addEventListener("click", () => {
+            document.getElementById("identifiant").value = bouton.dataset.identifiant;
+            document.getElementById("mot-de-passe").value = bouton.dataset.mdp;
+        }));
+
+    document.getElementById("formulaire-connexion").addEventListener("submit", async evenement => {
+        evenement.preventDefault();
+        const bouton = document.getElementById("bouton-connexion");
+        const zoneErreur = document.getElementById("message-erreur");
+        zoneErreur.textContent = "";
+        bouton.disabled = true;
+        try {
+            const session = await appelApi("/auth/connexion", {
+                method: "POST",
+                body: JSON.stringify({
+                    identifiant: document.getElementById("identifiant").value,
+                    motDePasse: document.getElementById("mot-de-passe").value
+                })
+            });
+            enregistrerSession(session);
+
+            // Sécurité : on ne redirige que vers une page autorisée pour ce rôle
+            const pages = PAGES_AUTORISEES[session.role] || [];
+            const destination = retour && pages.includes(retour) ? retour : pageAccueilRole(session.role);
+            window.location.replace(destination);
+        } catch (erreur) {
+            zoneErreur.textContent = erreur.message;
+            bouton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

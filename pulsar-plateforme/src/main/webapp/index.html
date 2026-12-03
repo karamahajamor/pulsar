@@ -68,6 +68,7 @@
 <script src="js/pulsar.js"></script>
 <script>
     async function chargerEtat() {
+        // L'état de la plateforme est public
         try {
             const statut = await appelApi("/statut");
             document.getElementById("etat-plateforme").textContent =
@@ -75,6 +76,16 @@
         } catch (e) {
             document.getElementById("etat-plateforme").textContent = "Hors ligne";
         }
+
+        // Les chiffres du réseau sont réservés aux utilisateurs connectés
+        const session = lireSession();
+        if (!session) {
+            document.getElementById("etat-hopitaux").innerHTML =
+                '<a class="bouton" href="connexion.html">Se connecter</a>';
+            document.getElementById("etat-lits").textContent = "—";
+            return;
+        }
+        afficherUtilisateur(session);
         try {
             const reseau = await appelApi("/reseau/capacites");
             document.getElementById("etat-hopitaux").textContent =

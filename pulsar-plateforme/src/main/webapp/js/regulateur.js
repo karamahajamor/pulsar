@@ -1,5 +1,5 @@
 /* ==================== PULSAR : tableau de bord de régulation ==================== */
-
+exigerConnexion(["REGULATEUR", "ADMIN"]);
 const INTERVALLE_SECONDES = 15;
 const COULEURS_ALERTE = { NORMAL: "#1f9d63", TENSION: "#d97a0f", SATURATION: "#e23d4b" };
 

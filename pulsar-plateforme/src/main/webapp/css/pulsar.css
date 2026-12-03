@@ -494,3 +494,60 @@ details ul { font-size: 14px; color: var(--gris); }
 @media (max-width: 700px) {
     .arrivee { grid-template-columns: 1fr; }
 }
+/* ==================== Connexion ==================== */
+.page-connexion {
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
+}
+
+.connexion {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.connexion label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--gris); }
+.connexion input {
+    padding: 10px 12px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    font: inherit;
+}
+.connexion input:focus { outline: 2px solid var(--bleu); outline-offset: 1px; }
+
+.message-erreur { color: var(--rouge); font-size: 14px; min-height: 18px; margin: 0; }
+
+.comptes-demo { border-top: 1px solid var(--bord); padding-top: 12px; }
+.comptes-demo .liste { display: flex; flex-wrap: wrap; gap: 6px; }
+.comptes-demo .bouton { padding: 6px 10px; font-size: 13px; }
+
+/* Utilisateur connecté, dans le bandeau */
+.utilisateur {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 26px;
+    padding-left: 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 14px;
+}
+
+.deconnexion {
+    padding: 4px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.deconnexion:hover { background: rgba(255, 255, 255, 0.12); }
+
+@media (max-width: 900px) {
+    .utilisateur { margin: 6px 0 0; padding: 0; border: none; }
+}

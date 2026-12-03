@@ -1,5 +1,5 @@
 /* ==================== PULSAR : écran ambulance ==================== */
-
+const session = exigerConnexion(["AMBULANCIER", "REGULATEUR", "ADMIN"]);
 const SUSPICIONS = [
     { code: "AVC", libelle: "AVC", icone: "🧠" },
     { code: "INFARCTUS", libelle: "Infarctus", icone: "❤️" },
